@@ -1,0 +1,102 @@
+/* ============================================
+   TUTORIAL INTERACTIVO
+   El paso a paso que aparece la primera vez
+   que un usuario entra a la página. Le
+   explica cómo manejarse en la plataforma.
+   ============================================ */
+
+/* Capa oscura detrás del tutorial */
+.tutorial-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.tutorial-overlay.activo {
+  display: flex;
+}
+
+/* Ventana blanca del tutorial */
+.tutorial-modal {
+  background: var(--blanco);
+  border-radius: var(--radio-grande);
+  max-width: 560px;
+  width: 90%;
+  padding: 40px 36px 32px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  text-align: center;
+  position: relative;
+}
+
+/* Botón para saltear el tutorial */
+.tutorial-saltar {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  color: var(--grafito-claro);
+  font-size: 14px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  transition: background 0.2s;
+}
+
+.tutorial-saltar:hover {
+  background: var(--papel-oscuro);
+}
+
+/* Icono grande del paso actual */
+.tutorial-icono {
+  font-size: 4rem;
+  margin-bottom: 16px;
+}
+
+/* Título del paso */
+.tutorial-modal h2 {
+  font-family: var(--fuente-titulo);
+  font-size: 1.6rem;
+  color: var(--grafito);
+  margin-bottom: 12px;
+}
+
+/* Texto explicativo del paso */
+.tutorial-modal p {
+  color: var(--grafito-claro);
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+/* Contenedor de los puntitos indicadores */
+.tutorial-pasos {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+/* Cada puntito representa un paso */
+.tutorial-paso {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--borde-claro);
+  transition: all 0.3s;
+}
+
+.tutorial-paso.activo {
+  background: var(--ocre);
+  width: 28px;
+  border-radius: 4px;
+}
+
+/* Botones de navegación del tutorial */
+.tutorial-botones {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}

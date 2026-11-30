@@ -1,0 +1,12 @@
+
+                                             !!!!!!!!!!!! SEGUIR ESTO ¡¡¡¡¡¡¡¡¡¡¡¡
+
+
+¡Entiendo! Querés ir mucho más allá de solo asegurar roles. Esto implica un rediseño importante del flujo de usuarios. Déjame confirmar que entendí bien todos los puntos:
+
+Resumen de lo que querés
+Registro extendido — DNI, Nombre, Apellido, Sexo, Teléfono, Email, etc.
+Examen de ingreso — Antes de definir rol, un examen determina si sos profesor o alumno
+Código único para profesores — Solo con ese código pueden registrarse como profesor
+Aprobación de admin para profesores — El profesor se registra y el admin lo acepta/ rechaza
+Inscripción con aprobación del profesor — El estudiante solicita unirse al curso, el profesor acepta o rechaza

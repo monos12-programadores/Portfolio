@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis certificados — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <style>
+    /*
+     * CERTIFICADOS
+     * Cada certificado se muestra como una
+     * tarjetita con los datos del curso.
+     */
+    .certificado-card {
+      background: var(--blanco);
+      border-radius: var(--radio-grande);
+      padding: 32px;
+      box-shadow: var(--sombra);
+      text-align: center;
+      border: 2px solid var(--ocre-claro);
+      transition: transform 0.3s;
+    }
+
+    .certificado-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .certificado-card .sello {
+      font-size: 3rem;
+      margin-bottom: 12px;
+    }
+
+    .certificado-card h3 {
+      font-family: var(--fuente-titulo);
+      margin-bottom: 8px;
+    }
+
+    .certificado-card p {
+      font-size: 14px;
+      color: var(--grafito-claro);
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="barra-usuario" style="background:var(--grafito);color:white;padding:12px 0;">
+    <div class="contenedor" style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:14px;">✏️ <strong style="color:var(--ocre);" id="nombre-usuario">Usuario</strong></div>
+      <div style="display:flex;gap:20px;">
+        <a href="/pages/usuario/dashboard.html" style="font-size:14px;color:rgba(255,255,255,0.6);">Panel</a>
+        <a href="/pages/usuario/mis-cursos.html" style="font-size:14px;color:rgba(255,255,255,0.6);">Mis cursos</a>
+        <a href="/pages/usuario/certificados.html" style="font-size:14px;color:white;">Certificados</a>
+        <a href="/pages/login.html" style="font-size:14px;color:var(--ocre);">Cerrar sesión</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="page-header" style="padding:60px 0 40px;">
+    <div class="contenedor">
+      <h1>Mis certificados</h1>
+      <p>Los certificados de los cursos que completaste.</p>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor">
+      <div class="grilla grilla-3" id="certificados-lista">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <div class="pie-base">&copy; 2026 DibujoAcademia.</div>
+    </div>
+  </footer>
+
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">📜</div>
+      <h2 id="tutorial-titulo">Certificados</h2>
+      <p id="tutorial-texto">Descargá tus certificados en PDF al completar los cursos.</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    API.obtenerCertificados().then(function(certs) {
+      var contenedor = document.getElementById('certificados-lista');
+      if (!certs || certs.length === 0) {
+        contenedor.innerHTML = '<div style="text-align:center;padding:40px;color:var(--grafito-claro);">Todavía no tenés certificados. Completá un curso para obtener uno.</div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < certs.length; i++) {
+        var c = certs[i];
+        html += '<div class="certificado-card">';
+        html += '<div class="sello">📜</div>';
+        html += '<h3>' + (c.curso_titulo || 'Curso completado') + '</h3>';
+        html += '<p>Completado el ' + (c.fecha ? new Date(c.fecha).toLocaleDateString() : '—') + '</p>';
+        html += '<a href="/pages/usuario/certificados.html" class="btn btn-ocre btn-chico">Descargar PDF</a>';
+        html += '</div>';
+      }
+      contenedor.innerHTML = html;
+    });
+  </script>
+</body>
+</html>

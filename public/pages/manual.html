@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manual de uso — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <style>
+    /*
+     * ESTILOS DEL MANUAL
+     * Una guía completa de cómo usar la
+     * plataforma. Cada sección explica
+     * algo distinto.
+     */
+    .manual-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 40px;
+      padding: 40px 0;
+    }
+
+    /* Índice lateral */
+    .manual-indice {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+    }
+
+    .manual-indice h3 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--grafito-claro);
+      margin-bottom: 16px;
+    }
+
+    .manual-indice a {
+      display: block;
+      padding: 8px 0;
+      font-size: 14px;
+      color: var(--grafito-claro);
+      transition: color 0.2s;
+    }
+
+    .manual-indice a:hover {
+      color: var(--ocre-oscuro);
+    }
+
+    /* Cada sección del manual */
+    .manual-seccion {
+      margin-bottom: 48px;
+    }
+
+    .manual-seccion h2 {
+      font-family: var(--fuente-titulo);
+      font-size: 1.8rem;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--ocre-claro);
+    }
+
+    .manual-seccion p {
+      color: var(--grafito-claro);
+      line-height: 1.8;
+      margin-bottom: 12px;
+    }
+
+    .manual-seccion .ejemplo {
+      background: var(--blanco);
+      border-left: 4px solid var(--ocre);
+      padding: 16px 20px;
+      border-radius: 0 var(--radio) var(--radio) 0;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+
+    .manual-seccion ul {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+
+    .manual-seccion ul li {
+      list-style: disc;
+      color: var(--grafito-claro);
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .manual-grid { grid-template-columns: 1fr; }
+      .manual-indice { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav-principal pegajosa">
+    <div class="contenedor nav-inner">
+      <a href="/" class="nav-logo">✏️ Dibujo<span>Academia</span></a>
+      <div class="nav-links">
+        <a href="/pages/cursos.html">Cursos</a>
+        <a href="/pages/manual.html">Manual</a>
+        <a href="/pages/login.html">Ingresar</a>
+        <a href="/pages/registro.html" class="btn btn-ocre btn-chico">Empezá a dibujar</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="page-header">
+    <div class="contenedor">
+      <h1>Manual de uso</h1>
+      <p>Todo lo que necesitás saber para usar la plataforma.</p>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CONTENIDO DEL MANUAL
+       Índice a la izquierda, contenido a la
+       derecha.
+       ========================================== -->
+  <div class="contenedor">
+    <div class="manual-grid">
+      <!-- Índice -->
+      <aside class="manual-indice">
+        <h3>Secciones</h3>
+        <a href="#introduccion">1. Introducción</a>
+        <a href="#registro">2. Crear una cuenta</a>
+        <a href="#cursos">3. Explorar cursos</a>
+        <a href="#inscripcion">4. Inscribirse</a>
+        <a href="#clases">5. Tomar clases</a>
+        <a href="#certificado">6. Certificado</a>
+        <a href="#perfil">7. Tu perfil</a>
+        <a href="#pagos">8. Pagos</a>
+        <a href="#admin">9. Para administradores</a>
+      </aside>
+
+      <!-- Contenido -->
+      <div>
+        <!-- Introducción -->
+        <div class="manual-seccion" id="introduccion">
+          <h2>1. Introducción</h2>
+          <p>DibujoAcademia es una plataforma de cursos de dibujo online. Acá vas a encontrar cursos grabados con explicaciones paso a paso, ejercicios prácticos y material descargable para que aprendas a tu ritmo.</p>
+          <p>La plataforma está pensada para todo nivel: desde alguien que nunca agarró un lápiz hasta artistas que quieren perfeccionar su técnica.</p>
+          <div class="ejemplo">💡 Tip: Si es tu primera vez, te recomendamos el tutorial interactivo que aparece al entrar. Te va a guiar por todo.</div>
+        </div>
+
+        <!-- Registro -->
+        <div class="manual-seccion" id="registro">
+          <h2>2. Crear una cuenta</h2>
+          <p>Para usar la plataforma necesitás una cuenta. Es gratis y te toma dos minutos.</p>
+          <ul>
+            <li>Andá a la página de <a href="/pages/registro.html" style="color:var(--ocre-oscuro);font-weight:600;">Registro</a>.</li>
+            <li>Completá tu nombre, email y una contraseña.</li>
+            <li>Confirmá la contraseña y apretá "Crear cuenta".</li>
+            <li>¡Listo! Ya podés navegar los cursos.</li>
+          </ul>
+          <div class="ejemplo">🔐 Tu contraseña se guarda de forma segura. No la compartas con nadie.</div>
+        </div>
+
+        <!-- Cursos -->
+        <div class="manual-seccion" id="cursos">
+          <h2>3. Explorar cursos</h2>
+          <p>En la página de <a href="/pages/cursos.html" style="color:var(--ocre-oscuro);font-weight:600;">Cursos</a> ves todo el catálogo disponible. Podés filtrar por categoría (Dibujo a Lápiz, Ilustración Digital, Figura Humana, etc.) para encontrar lo que te interesa.</p>
+          <p>Cada curso muestra su título, profesor, categoría, una descripción corta y el precio. Algunos cursos son gratis.</p>
+        </div>
+
+        <!-- Inscripción -->
+        <div class="manual-seccion" id="inscripcion">
+          <h2>4. Inscribirse a un curso</h2>
+          <p>Cuando encuentres un curso que te guste, hace clic en "Ver más" para ir al detalle. Ahí ves la descripción completa y la lista de clases.</p>
+          <p>Para inscribirte, apretá el botón "Inscribirme". Si el curso es pago, te va a redirigir al proceso de pago. Si es gratis, se habilita al toque.</p>
+        </div>
+
+        <!-- Clases -->
+        <div class="manual-seccion" id="clases">
+          <h2>5. Tomar clases</h2>
+          <p>Una vez que estás inscripto, las clases aparecen en tu panel de "Mis Cursos". Cada clase tiene:</p>
+          <ul>
+            <li><strong>Video:</strong> La explicación del profesor.</li>
+            <li><strong>Material:</strong> PDFs, imágenes o referencias para descargar.</li>
+            <li><strong>Ejercicio:</strong> Una práctica para aplicar lo aprendido.</li>
+          </ul>
+          <p>Avanzás a tu ritmo. Podés ver las veces que quieras cada clase.</p>
+        </div>
+
+        <!-- Certificado -->
+        <div class="manual-seccion" id="certificado">
+          <h2>6. Certificado</h2>
+          <p>Al completar todas las clases de un curso, recibís un certificado digital en PDF. Lo podés descargar desde la sección "Mis Certificados" en tu panel.</p>
+          <p>El certificado incluye tu nombre, el nombre del curso y la fecha de finalización.</p>
+        </div>
+
+        <!-- Perfil -->
+        <div class="manual-seccion" id="perfil">
+          <h2>7. Tu perfil</h2>
+          <p>En tu panel de usuario podés ver:</p>
+          <ul>
+            <li><strong>Dashboard:</strong> Resumen de tu actividad.</li>
+            <li><strong>Mis Cursos:</strong> Los cursos en los que estás inscripto.</li>
+            <li><strong>Calendario:</strong> Tu plan de estudios.</li>
+            <li><strong>Pagos:</strong> Historial de tus pagos y membresías.</li>
+            <li><strong>Certificados:</strong> Todos tus certificados obtenidos.</li>
+          </ul>
+        </div>
+
+        <!-- Pagos -->
+        <div class="manual-seccion" id="pagos">
+          <h2>8. Pagos</h2>
+          <p>Aceptamos varios métodos de pago:</p>
+          <ul>
+            <li>Mercado Pago</li>
+            <li>Tarjeta de débito y crédito</li>
+            <li>Cuenta DNI</li>
+            <li>PayPal</li>
+            <li>Transferencia bancaria</li>
+          </ul>
+          <p>Todos los pagos son seguros y procesados al instante.</p>
+        </div>
+
+        <!-- Admin -->
+        <div class="manual-seccion" id="admin">
+          <h2>9. Para administradores</h2>
+          <p>Si tenés rol de administrador, al iniciar sesión vas al panel de admin. Desde ahí podés:</p>
+          <ul>
+            <li><strong>Dashboard:</strong> Ver estadísticas de la plataforma.</li>
+            <li><strong>Cursos:</strong> Crear, editar y eliminar cursos y clases.</li>
+            <li><strong>Usuarios:</strong> Gestionar alumnos y profesores.</li>
+            <li><strong>Membresías:</strong> Administrar planes y suscripciones.</li>
+            <li><strong>Foro:</strong> Moderar los comentarios y preguntas.</li>
+          </ul>
+          <div class="ejemplo">⚙️ Para acceder como admin necesitás que un administrador te dé los permisos.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <div class="pie-grid">
+        <div>
+          <div class="pie-logo">✏️ Dibujo<span>Academia</span></div>
+          <p>La plataforma de cursos de dibujo online más copada de Latinoamérica.</p>
+        </div>
+        <div>
+          <h4>Cursos</h4>
+          <a href="/pages/cursos.html">Dibujo a Lápiz</a>
+          <a href="/pages/cursos.html">Ilustración Digital</a>
+          <a href="/pages/cursos.html">Figura Humana</a>
+          <a href="/pages/cursos.html">Tinta y Acuarela</a>
+        </div>
+        <div>
+          <h4>Plataforma</h4>
+          <a href="/pages/login.html">Iniciar sesión</a>
+          <a href="/pages/registro.html">Crear cuenta</a>
+          <a href="/pages/manual.html">Manual de uso</a>
+        </div>
+        <div>
+          <h4>Contacto</h4>
+          <p><a href="mailto:cuentadetrabajotecnica5@gmail.com">cuentadetrabajotecnica5@gmail.com</a></p>
+          <p><a href="https://wa.me/5491124689857">+54 9 11 2468-9857</a></p>
+          <p><a href="https://www.instagram.com/m0ust4ch3pa1nt3r" target="_blank" rel="noopener">@m0ust4ch3pa1nt3r</a></p>
+          <p>Buenos Aires, Argentina</p>
+        </div>
+      </div>
+      <div class="pie-base">&copy; 2026 DibujoAcademia. Todos los derechos reservados.</div>
+    </div>
+  </footer>
+
+  <!-- TUTORIAL -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">✏️</div>
+      <h2 id="tutorial-titulo">Bienvenido</h2>
+      <p id="tutorial-texto">Texto del tutorial</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+</body>
+</html>

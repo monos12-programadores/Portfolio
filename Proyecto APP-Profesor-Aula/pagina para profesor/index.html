@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="4UT0-M4T1Z3R · Planificador digital docente">
+<meta name="theme-color" content="#f2f5f9">
+<title>4UT0-M4T1Z3R · Planificador Docente</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="magic-bg"></div>
+<div id="toast-container" class="toast-container"></div>
+
+<!-- ===================== LOGIN ===================== -->
+<section id="login-screen" class="login-wrap">
+  <div class="login-card glass-panel">
+    <div class="logo-box magic-gradient">4M</div>
+    <h1 class="login-title gradient-text">4UT0-M4T1Z3R</h1>
+    <p class="login-subtitle">Planificador digital para docentes</p>
+
+    <form id="login-form">
+      <label class="field-label" for="login-user">CORREO ELECTRÓNICO</label>
+      <input type="email" id="login-user" class="field-input" placeholder="tucorreo@ejemplo.com" autocomplete="username" required>
+
+      <label class="field-label" for="login-pass">CONTRASEÑA</label>
+      <input type="password" id="login-pass" class="field-input" placeholder="••••••••" autocomplete="current-password" required>
+
+      <p id="login-error" class="login-error"></p>
+
+      <button type="submit" class="btn-primary btn-login" id="login-submit">Ingresar al portal</button>
+      <button type="button" id="show-register" class="btn-ghost login-switch">¿No tenés cuenta? <b>Crear cuenta</b></button>
+      <button type="button" id="demo-login" class="btn-ghost small login-demo-btn hidden">Usar acceso de prueba (profe / 1234)</button>
+    </form>
+
+    <form id="register-form" class="hidden">
+      <label class="field-label" for="reg-name">NOMBRE DEL PROFESOR</label>
+      <input type="text" id="reg-name" class="field-input" placeholder="Ej: Gustavo" autocomplete="name">
+
+      <label class="field-label" for="reg-user">CORREO ELECTRÓNICO</label>
+      <input type="email" id="reg-user" class="field-input" placeholder="tucorreo@ejemplo.com" autocomplete="username" required>
+
+      <label class="field-label" for="reg-pass">CONTRASEÑA (mínimo 6 caracteres)</label>
+      <input type="password" id="reg-pass" class="field-input" placeholder="••••••••" autocomplete="new-password" minlength="6" required>
+
+      <label class="field-label" for="reg-pass2">REPETIR CONTRASEÑA</label>
+      <input type="password" id="reg-pass2" class="field-input" placeholder="••••••••" autocomplete="new-password" minlength="6" required>
+
+      <p id="register-error" class="login-error"></p>
+
+      <button type="submit" class="btn-primary btn-login" id="register-submit">Crear cuenta y entrar</button>
+      <button type="button" id="show-login" class="btn-ghost login-switch">¿Ya tenés cuenta? <b>Ingresar</b></button>
+    </form>
+
+    <div class="login-footer">
+      <span class="text-faint" id="login-sync-hint"></span>
+    </div>
+  </div>
+  <input type="file" id="import-file" accept=".json" class="hidden">
+</section>
+
+<!-- ===================== SELECCIÓN DE CONTEXTO ===================== -->
+<section id="ctx-screen" class="ctx-wrap hidden">
+  <div class="ctx-topbar">
+    <button id="ctx-back" class="btn-ghost small back-btn" type="button">← <span id="ctx-back-label">Ingresar</span></button>
+    <div class="ctx-logo magic-gradient">4M</div>
+    <span class="ctx-topbar-title gradient-text">4UT0-M4T1Z3R</span>
+    <button id="ctx-logout" class="btn-ghost small">Salir</button>
+  </div>
+
+  <div class="ctx-steps">
+    <div class="ctx-step active" id="ctx-step-1">Colegio</div>
+    <div class="ctx-step-line"></div>
+    <div class="ctx-step" id="ctx-step-2">Curso</div>
+    <div class="ctx-step-line"></div>
+    <div class="ctx-step" id="ctx-step-3">Materia</div>
+  </div>
+
+  <!-- Paso 1: Colegios -->
+  <div id="ctx-panel-1" class="ctx-panel">
+    <h2 class="page-title gradient-text">Seleccione colegio</h2>
+    <p class="page-subtext">Elegí el colegio en el que vas a planificar</p>
+    <div id="ctx-colegios-list" class="ctx-grid"></div>
+    <div class="add-row">
+      <input id="ctx-add-col" class="field-input" placeholder="Colegio nuevo (ej: Técnica 9)" autocomplete="off">
+      <button id="ctx-add-col-btn" class="btn-primary small">+ Agregar</button>
+    </div>
+  </div>
+
+  <!-- Paso 2: Cursos -->
+  <div id="ctx-panel-2" class="ctx-panel hidden">
+    <button id="ctx-back-2" class="btn-ghost small">← Cambiar colegio</button>
+    <h2 class="page-title gradient-text" id="ctx-col-title">Colegio</h2>
+    <p class="page-subtext">Elegí el curso</p>
+    <div id="ctx-cursos-list" class="ctx-grid"></div>
+    <div class="add-row">
+      <input id="ctx-add-cur" class="field-input" placeholder="Curso nuevo (ej: 6°4)" autocomplete="off">
+      <button id="ctx-add-cur-btn" class="btn-primary small">+ Agregar</button>
+    </div>
+  </div>
+
+  <!-- Paso 3: Materias -->
+  <div id="ctx-panel-3" class="ctx-panel hidden">
+    <button id="ctx-back-3" class="btn-ghost small">← Cambiar curso</button>
+    <h2 class="page-title gradient-text" id="ctx-cur-title">Curso</h2>
+    <p class="page-subtext">Elegí la materia. Se muestra su horario semanal.</p>
+    <div id="ctx-materias-list" class="ctx-grid"></div>
+    <div class="add-row">
+      <button id="ctx-add-clase" class="btn-primary small">+ Agregar clase al horario</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== APP ===================== -->
+<section id="app-screen" class="app-wrap hidden">
+
+  <header class="app-header">
+    <div class="header-left">
+      <button id="app-back" class="btn-ghost small back-btn" type="button">← <span>Volver</span></button>
+      <div class="logo-box small magic-gradient">4M</div>
+      <div>
+        <h1 class="app-title gradient-text">4UT0-M4T1Z3R</h1>
+        <p class="app-subtitle">Planificador de clases</p>
+        <div class="ctx-chip-wrap">
+          <button id="ctx-chip" class="ctx-chip glass-panel" title="Cambiar colegio, curso o materia">
+            <span id="ctx-chip-text">Seleccionar contexto</span>
+          </button>
+          <span id="sync-badge" class="sync-badge local">Local</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="date-pill glass-panel" id="header-date">...</div>
+      <div class="user-pill glass-panel">
+        <span class="user-avatar" id="user-avatar">P</span>
+        <span id="user-name">Profesor</span>
+      </div>
+      <button id="btn-backup" class="btn-ghost small">Backup</button>
+      <button id="btn-restore" class="btn-ghost small">Restaurar</button>
+      <button id="btn-logout" class="btn-ghost small danger">Salir</button>
+    </div>
+  </header>
+
+  <nav class="app-nav">
+    <button class="nav-btn active" data-page="inicio">Inicio</button>
+    <button class="nav-btn" data-page="calendario">Calendario</button>
+    <button class="nav-btn" data-page="horario">Horario</button>
+    <button class="nav-btn" data-page="temas">Temas</button>
+    <button class="nav-btn" data-page="anotaciones">Anotaciones</button>
+    <button class="nav-btn" data-page="eventos">Eventos</button>
+    <button class="nav-btn" data-page="alumnos">Alumnos</button>
+  </nav>
+
+  <main class="app-main">
+
+    <!-- ---------- INICIO ---------- -->
+    <section id="page-inicio" class="page active">
+      <h2 class="page-greeting" id="greeting-text">Buenas noches</h2>
+      <p class="page-subtext">Resumen de tu planificación</p>
+
+      <div class="hoy-banner glass-panel" id="hoy-banner"></div>
+
+      <div class="stats-row">
+        <div class="stat-card glass-panel accent-teal">
+          <div class="stat-number" id="stat-temas">0</div>
+          <div class="stat-label">Temas planificados</div>
+        </div>
+        <div class="stat-card glass-panel accent-sky">
+          <div class="stat-number" id="stat-eventos">0</div>
+          <div class="stat-label">Eventos próximos</div>
+        </div>
+        <div class="stat-card glass-panel accent-amber">
+          <div class="stat-number" id="stat-alumnos">0</div>
+          <div class="stat-label">Alumnos registrados</div>
+        </div>
+        <div class="stat-card glass-panel accent-coral">
+          <div class="stat-number" id="stat-asist">0%</div>
+          <div class="stat-label">Asistencia promedio</div>
+        </div>
+      </div>
+
+      <div class="grid-panels">
+        <div class="panel glass-panel">
+          <h3 class="panel-title">Próximos eventos</h3>
+          <div id="home-eventos-list" class="list-gap"></div>
+        </div>
+        <div class="panel glass-panel alert-panel">
+          <h3 class="panel-title">Alertas automáticas</h3>
+          <div id="home-alertas-list" class="list-gap"></div>
+        </div>
+        <div class="panel glass-panel auto-panel">
+          <h3 class="panel-title">Automatizaciones activas</h3>
+          <div class="list-gap">
+            <div class="item-row"><span class="dot teal"></span><div class="item-main"><div class="item-title smalltext">Estado y progreso de temas según fechas</div></div></div>
+            <div class="item-row"><span class="dot teal"></span><div class="item-main"><div class="item-title smalltext">Semáforo de promedios y alertas tempranas</div></div></div>
+            <div class="item-row"><span class="dot teal"></span><div class="item-main"><div class="item-title smalltext">Porcentaje de asistencia calculado al instante</div></div></div>
+            <div class="item-row"><span class="dot amber"></span><div class="item-main"><div class="item-title smalltext">Recordatorios con cuenta regresiva</div></div></div>
+            <div class="item-row"><span class="dot amber"></span><div class="item-main"><div class="item-title smalltext">Detección de la clase de hoy según horario</div></div></div>
+            <div class="item-row"><span class="dot amber"></span><div class="item-main"><div class="item-title smalltext">Sincronización en la nube (si hay Firebase)</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel glass-panel full-width">
+        <h3 class="panel-title">Temas en curso</h3>
+        <div id="home-temas-list" class="list-gap"></div>
+      </div>
+    </section>
+
+    <!-- ---------- CALENDARIO ---------- -->
+    <section id="page-calendario" class="page">
+      <h2 class="page-title gradient-text">Calendario</h2>
+      <p class="page-subtext">Vista mensual de eventos, temas y clases</p>
+
+      <div class="calendar-layout">
+        <div class="panel glass-panel calendar-panel">
+          <div class="calendar-header">
+            <h3 class="calendar-month" id="calendar-month-label">Mes Año</h3>
+            <div class="calendar-nav-btns">
+              <button id="cal-prev" class="icon-btn glass-panel">‹</button>
+              <button id="cal-next" class="icon-btn glass-panel">›</button>
+            </div>
+          </div>
+          <div class="calendar-weekdays">
+            <span>DOM</span><span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span>
+          </div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="cal-dot sky"></span> Evento</span>
+            <span class="legend-item"><span class="cal-dot teal"></span> Tema</span>
+            <span class="legend-item"><span class="cal-dot red"></span> Tema vencido</span>
+          </div>
+        </div>
+
+        <div class="panel glass-panel side-panel">
+          <h3 class="panel-title" id="side-panel-title">Día seleccionado</h3>
+          <div id="side-panel-content" class="side-panel-content">
+            <p class="muted-center" style="margin-top:28px;">Seleccioná un día del calendario para ver sus actividades.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- HORARIO ---------- -->
+    <section id="page-horario" class="page">
+      <div class="page-header-row">
+        <div>
+          <h2 class="page-title gradient-text">Mi horario</h2>
+          <p class="page-subtext" id="horario-sub">Horario semanal del curso</p>
+        </div>
+        <button class="btn-primary small" id="btn-add-clase">+ Agregar clase</button>
+      </div>
+      <div class="hoy-banner glass-panel" id="hoy-banner-horario"></div>
+      <div class="panel glass-panel full-width">
+        <table class="week-table">
+          <thead>
+            <tr><th>Día</th><th>Materia</th><th>Hora</th><th>Aula</th><th></th></tr>
+          </thead>
+          <tbody id="week-body"></tbody>
+        </table>
+        <p class="muted-center smalltop">Hacé clic en un día para editar o cargar esa clase.</p>
+      </div>
+    </section>
+
+    <!-- ---------- TEMAS ---------- -->
+    <section id="page-temas" class="page">
+      <div class="page-header-row">
+        <div>
+          <h2 class="page-title gradient-text">Temas</h2>
+          <p class="page-subtext">El estado se actualiza automáticamente según las fechas</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn-ghost small" id="btn-export-temas">Exportar CSV</button>
+          <button class="btn-primary small" id="btn-nuevo-tema">+ Nuevo tema</button>
+        </div>
+      </div>
+
+      <div class="panel glass-panel full-width">
+        <div class="filter-row" id="temas-filters">
+          <button class="filter-btn active" data-filter="todos">Todos</button>
+          <button class="filter-btn" data-filter="pendiente">Pendiente</button>
+          <button class="filter-btn" data-filter="en-curso">En curso</button>
+          <button class="filter-btn" data-filter="completado">Completado</button>
+          <button class="filter-btn" data-filter="vencido">Vencido</button>
+        </div>
+        <input type="text" id="temas-search" class="search-input glass-panel" placeholder="Buscar por título...">
+        <div id="temas-list" class="list-gap-lg"></div>
+      </div>
+    </section>
+
+    <!-- ---------- ANOTACIONES ---------- -->
+    <section id="page-anotaciones" class="page">
+      <div class="page-header-row">
+        <div>
+          <h2 class="page-title gradient-text">Anotaciones</h2>
+          <p class="page-subtext">Observaciones, recordatorios y notas</p>
+        </div>
+        <button class="btn-primary small" id="btn-nueva-anotacion">+ Nueva</button>
+      </div>
+      <div class="filter-row" id="anotaciones-filters">
+        <button class="filter-btn active" data-filter="todas">Todas</button>
+        <button class="filter-btn" data-filter="general">General</button>
+        <button class="filter-btn" data-filter="recordatorio">Recordatorio</button>
+        <button class="filter-btn" data-filter="alumno">Alumno</button>
+        <button class="filter-btn" data-filter="material">Material</button>
+      </div>
+      <div id="anotaciones-list" class="list-gap-lg"></div>
+    </section>
+
+    <!-- ---------- EVENTOS ---------- -->
+    <section id="page-eventos" class="page">
+      <div class="page-header-row">
+        <div>
+          <h2 class="page-title gradient-text">Eventos</h2>
+          <p class="page-subtext">Actos, reuniones, evaluaciones y más</p>
+        </div>
+        <button class="btn-primary small" id="btn-nuevo-evento">+ Nuevo evento</button>
+      </div>
+      <h4 class="section-label">PRÓXIMOS</h4>
+      <div id="eventos-proximos-list" class="list-gap-lg"></div>
+      <h4 class="section-label">PASADOS</h4>
+      <div id="eventos-pasados-list" class="list-gap-lg"></div>
+    </section>
+
+    <!-- ---------- ALUMNOS ---------- -->
+    <section id="page-alumnos" class="page">
+      <div class="page-header-row">
+        <div>
+          <h2 class="page-title gradient-text">Alumnos</h2>
+          <p class="page-subtext">Promedio automático, semáforo y asistencia</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn-ghost small" id="btn-export-alumnos">Exportar CSV</button>
+          <button class="btn-primary small" id="btn-agregar-alumno">+ Agregar</button>
+        </div>
+      </div>
+      <input type="text" id="alumnos-search" class="search-input glass-panel" placeholder="Buscar alumno...">
+      <div id="alumnos-list" class="grid-panels"></div>
+    </section>
+
+  </main>
+</section>
+
+<!-- ===================== MODAL ===================== -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal-box glass-panel">
+    <div class="modal-header">
+      <h3 id="modal-title" class="gradient-text">Título</h3>
+      <button id="modal-close" class="icon-btn">✕</button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+  </div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script defer src="script.js"></script>
+<script defer src="mejoras.js"></script>
+</body>
+</html>

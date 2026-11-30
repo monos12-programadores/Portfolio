@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Dashboard — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <style>
+    /* El layout del admin se maneja con sidebar */
+    body { background: var(--papel); }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       SIDEBAR DE ADMIN
+       Menú lateral con todas las secciones
+       del panel de administración.
+       ========================================== -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">✏️ <span>Admin</span></div>
+    <a href="/pages/admin/dashboard.html" class="activo">📊 <span>Dashboard</span></a>
+    <a href="/pages/admin/cursos.html">📚 <span>Cursos</span></a>
+    <a href="/pages/admin/usuarios.html">👥 <span>Usuarios</span></a>
+    <a href="/pages/admin/membresias.html">💳 <span>Membresías</span></a>
+    <a href="/pages/admin/foro.html">💬 <span>Foro</span></a>
+    <a href="/pages/admin/ingreso.html">📥 <span>Ingresos</span></a>
+    <a href="/pages/login.html" style="margin-top:auto;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">🚪 <span>Cerrar sesión</span></a>
+  </aside>
+
+  <!-- ==========================================
+       CONTENIDO PRINCIPAL
+       ========================================== -->
+  <main class="main-con-sidebar">
+    <h1 style="font-family:var(--fuente-titulo);font-size:1.8rem;margin-bottom:24px;">Dashboard</h1>
+
+    <!-- Tarjetas de estadísticas -->
+    <div class="grilla grilla-4" style="margin-bottom:40px;">
+      <div class="stat-card">
+        <div class="icono">📚</div>
+        <div class="numero" id="stat-cursos">—</div>
+        <div class="etiqueta">Cursos totales</div>
+      </div>
+      <div class="stat-card">
+        <div class="icono">👥</div>
+        <div class="numero" id="stat-usuarios">—</div>
+        <div class="etiqueta">Usuarios registrados</div>
+      </div>
+      <div class="stat-card">
+        <div class="icono">📝</div>
+        <div class="numero" id="stat-inscripciones">—</div>
+        <div class="etiqueta">Inscripciones</div>
+      </div>
+      <div class="stat-card">
+        <div class="icono">💰</div>
+        <div class="numero" id="stat-ingresos">—</div>
+        <div class="etiqueta">Ingresos totales</div>
+      </div>
+    </div>
+
+    <!-- Últimos usuarios registrados -->
+    <div class="tarjeta" style="margin-bottom:24px;">
+      <h3 style="font-family:var(--fuente-titulo);margin-bottom:16px;">Últimos usuarios</h3>
+      <table class="tabla">
+        <thead>
+          <tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Fecha</th></tr>
+        </thead>
+        <tbody id="tabla-usuarios">
+          <tr><td colspan="4" style="text-align:center;color:var(--grafito-claro);">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Últimos cursos creados -->
+    <div class="tarjeta">
+      <h3 style="font-family:var(--fuente-titulo);margin-bottom:16px;">Últimos cursos</h3>
+      <table class="tabla">
+        <thead>
+          <tr><th>Título</th><th>Categoría</th><th>Precio</th><th>Clases</th></tr>
+        </thead>
+        <tbody id="tabla-cursos">
+          <tr><td colspan="4" style="text-align:center;color:var(--grafito-claro);">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- TUTORIAL -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">✏️</div>
+      <h2 id="tutorial-titulo">Bienvenido al panel Admin</h2>
+      <p id="tutorial-texto">Acá podés gestionar toda la plataforma: cursos, usuarios, membresías y más.</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    /*
+     * DASHBOARD DE ADMIN
+     * Carga las estadísticas desde la API.
+     */
+    API.obtenerDashboardAdmin().then(function(data) {
+      if (!data) return;
+      document.getElementById('stat-cursos').textContent = data.totalCursos || '0';
+      document.getElementById('stat-usuarios').textContent = data.totalUsuarios || '0';
+      document.getElementById('stat-inscripciones').textContent = (data.pagosRecientes ? data.pagosRecientes.length : '0');
+      document.getElementById('stat-ingresos').textContent = data.totalIngresos ? '$' + Number(data.totalIngresos).toLocaleString('es-AR') : '$0';
+    });
+
+    API.obtenerUsuarios().then(function(usuarios) {
+      var tbody = document.getElementById('tabla-usuarios');
+      if (!usuarios || usuarios.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--grafito-claro);">Sin usuarios</td></tr>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < Math.min(usuarios.length, 5); i++) {
+        var u = usuarios[i];
+        html += '<tr>';
+        html += '<td><strong>' + (u.nombre || '—') + '</strong></td>';
+        html += '<td>' + (u.email || '—') + '</td>';
+        html += '<td><span class="badge ' + (u.rol === 'admin' ? 'badge-ocre' : 'badge-verde') + '">' + (u.rol || 'usuario') + '</span></td>';
+        html += '<td>' + (u.fecha_creacion ? new Date(u.fecha_creacion).toLocaleDateString() : '—') + '</td>';
+        html += '</tr>';
+      }
+      tbody.innerHTML = html;
+    });
+
+    API.listarCursos().then(function(cursos) {
+      var tbody = document.getElementById('tabla-cursos');
+      if (!cursos || cursos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--grafito-claro);">Sin cursos</td></tr>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < Math.min(cursos.length, 5); i++) {
+        var c = cursos[i];
+        html += '<tr>';
+        html += '<td><strong>' + (c.titulo || '—') + '</strong></td>';
+        html += '<td>' + (c.categoria || '—') + '</td>';
+        html += '<td>' + (c.precio > 0 ? '$' + Number(c.precio).toLocaleString('es-AR') : 'Gratis') + '</td>';
+        html += '<td>' + (c.clases_count || '0') + ' clases</td>';
+        html += '</tr>';
+      }
+      tbody.innerHTML = html;
+    });
+  </script>
+</body>
+</html>

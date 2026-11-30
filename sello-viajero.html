@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Volta — Viajes, vuelos y hoteles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0D2438;
+    --ink-soft:#173350;
+    --paper:#F6F1E7;
+    --paper-dim:#EADFC8;
+    --gold:#C6A15B;
+    --gold-light:#E4C888;
+    --emerald:#1F4B3F;
+    --charcoal:#2B2B28;
+    --red-stamp:#A6402F;
+    --on-dark:#F6F1E7;
+    --muted:#5b5b52;
+    --shadow: 0 20px 40px -20px rgba(13,36,56,0.35);
+    --radius: 4px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:var(--paper);
+    color:var(--charcoal);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .mono{ font-family:'Space Mono',monospace; }
+  a{color:inherit;}
+  img{max-width:100%;display:block;}
+  button{font-family:inherit;cursor:pointer;}
+  .container{max-width:1180px;margin:0 auto;padding:0 24px;}
+
+  /* ---------- Reduced motion ---------- */
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:var(--ink);
+    color:var(--on-dark);
+    border-bottom:1px solid rgba(198,161,91,0.25);
+  }
+  .nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px; max-width:1180px; margin:0 auto;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Fraunces',serif; font-size:1.35rem; font-weight:700;
+    color:var(--on-dark);
+  }
+  .logo .stamp-mini{
+    width:34px;height:34px;border-radius:50%;
+    border:2px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Mono',monospace; font-size:0.6rem; color:var(--gold);
+    transform:rotate(-8deg);
+    flex-shrink:0;
+  }
+  nav.links{display:flex; gap:28px; font-size:0.92rem;}
+  nav.links a{text-decoration:none; opacity:0.85; transition:opacity .2s;}
+  nav.links a:hover{opacity:1; color:var(--gold-light);}
+  .nav-right{display:flex; align-items:center; gap:18px;}
+  .cart-btn{
+    position:relative;     background:none; border:1px solid rgba(246,241,231,0.3);
+    color:var(--on-dark); padding:9px 16px; border-radius:999px; font-size:0.85rem;
+    display:flex; align-items:center; gap:8px;
+    transition: background .2s, border-color .2s;
+  }
+  .cart-btn:hover{background:rgba(198,161,91,0.15); border-color:var(--gold);}
+  .cart-count{
+    background:var(--gold); color:var(--ink); font-weight:700;
+    border-radius:50%; width:20px; height:20px; font-size:0.7rem;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Mono',monospace;
+  }
+  .menu-toggle{display:none; background:none; border:none; color:var(--on-dark); font-size:1.5rem;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative; color:var(--on-dark); overflow:hidden;
+    background: linear-gradient(180deg, rgba(13,36,56,0.55), rgba(13,36,56,0.82)), url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1600&q=70') center/cover;
+    padding:100px 24px 0;
+  }
+  .hero-inner{max-width:1180px; margin:0 auto; text-align:left;}
+  .eyebrow-stamp{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'Space Mono',monospace; font-size:0.72rem; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--gold-light);
+    border:1px solid rgba(198,161,91,0.5); padding:6px 14px; border-radius:999px;
+    margin-bottom:22px;
+  }
+  .hero h1{
+    font-size:clamp(2.4rem, 6vw, 4.4rem); line-height:1.02; max-width:820px;
+  }
+  .hero h1 em{font-style:italic; color:var(--gold-light);}
+  .hero p.sub{
+    max-width:520px; margin-top:20px; font-size:1.05rem; line-height:1.6; color:rgba(246,241,231,0.85);
+  }
+
+  /* Boarding pass search bar */
+  .boarding-bar{
+    margin-top:44px; background:var(--paper); color:var(--charcoal);
+    border-radius:10px 10px 0 0; box-shadow:var(--shadow);
+    display:flex; flex-wrap:wrap; position:relative;
+    border-bottom:3px dashed var(--ink);
+  }
+  .boarding-bar::before, .boarding-bar::after{
+    content:''; position:absolute; bottom:-13px; width:26px; height:26px;
+    background:var(--ink); border-radius:50%;
+  }
+  .boarding-bar::before{left:-13px;}
+  .boarding-bar::after{right:-13px;}
+  .bfield{
+    flex:1 1 160px; padding:20px 22px; border-right:1px solid rgba(43,43,40,0.1);
+  }
+  .bfield:last-child{border-right:none; flex:0 0 auto; display:flex; align-items:center;}
+  .bfield label{
+    display:block; font-family:'Space Mono',monospace; font-size:0.66rem;
+    text-transform:uppercase; letter-spacing:0.1em; color:var(--emerald); margin-bottom:6px;
+  }
+  .bfield select, .bfield input{
+    border:none; background:none; font-family:'Fraunces',serif; font-size:1.05rem;
+    font-weight:500; width:100%; color:var(--charcoal); padding:0;
+  }
+  .bfield select:focus, .bfield input:focus{outline:none;}
+  .btn-search{
+    background:var(--emerald); color:var(--on-dark); border:none;
+    padding:16px 30px; font-weight:600; font-size:0.95rem; border-radius:6px;
+    display:flex; align-items:center; gap:10px; white-space:nowrap;
+    transition:background .2s, transform .2s;
+  }
+  .btn-search:hover{background:#153d33; transform:translateY(-1px);}
+  .hero-space{height:56px;}
+
+  /* ---------- Focus visibility ---------- */
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible{
+    outline:2px solid var(--gold); outline-offset:2px;
+  }
+
+  /* ---------- Section headers ---------- */
+  .section{padding:88px 24px;}
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:24px;
+    margin-bottom:44px; flex-wrap:wrap;
+  }
+  .section-head h2{font-size:clamp(1.9rem,3.4vw,2.6rem);}
+  .section-tag{
+    font-family:'Space Mono',monospace; font-size:0.72rem; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--emerald); margin-bottom:10px; display:block;
+  }
+  .section-desc{max-width:420px; color:#5b5b54; font-size:0.95rem; line-height:1.6;}
+
+  /* ---------- Filters ---------- */
+  .filters{
+    display:flex; gap:10px; flex-wrap:wrap; margin-bottom:36px;
+  }
+  .chip{
+    padding:9px 18px; border-radius:999px; border:1px solid rgba(43,43,40,0.18);
+    background:transparent; font-size:0.85rem; font-weight:500; transition:all .2s;
+  }
+  .chip.active, .chip:hover{background:var(--ink); color:var(--on-dark); border-color:var(--ink);}
+
+  /* ---------- Package grid ---------- */
+  .grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:28px;
+  }
+  .card{
+    background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 10px 30px -18px rgba(13,36,56,0.25);
+    display:flex; flex-direction:column; transition:transform .25s, box-shadow .25s;
+    position:relative;
+  }
+  .card:hover{transform:translateY(-4px); box-shadow:0 18px 34px -18px rgba(13,36,56,0.35);}
+  .card-img{position:relative; height:200px; overflow:hidden;}
+  .card-img img{width:100%; height:100%; object-fit:cover; transition:transform .5s;}
+  .card:hover .card-img img{transform:scale(1.06);}
+  .stamp{
+    position:absolute; top:14px; right:14px;
+    width:58px; height:58px; border-radius:50%;
+    border:2px solid var(--on-dark); color:var(--on-dark);
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    font-family:'Space Mono',monospace; transform:rotate(8deg);
+    background:rgba(13,36,56,0.55); backdrop-filter:blur(2px);
+  }
+  .stamp .code{font-size:0.95rem; font-weight:700; line-height:1;}
+  .stamp .dot{font-size:0.5rem; margin-top:2px;}
+  .card-body{padding:22px; display:flex; flex-direction:column; gap:10px; flex:1;}
+  .card-body h3{font-size:1.25rem;}
+  .card-meta{
+    display:flex; gap:14px; font-size:0.78rem; color:#6a6a62; font-family:'Space Mono',monospace;
+  }
+  .card-desc{font-size:0.87rem; color:#57574f; line-height:1.55; flex:1;}
+  .card-footer{
+    display:flex; align-items:center; justify-content:space-between; margin-top:6px;
+    border-top:1px dashed rgba(43,43,40,0.2); padding-top:14px;
+  }
+  .price-tag{display:flex; flex-direction:column;}
+  .price-tag .from{font-size:0.68rem; color:#8a8a80; text-transform:uppercase; letter-spacing:0.06em;}
+  .price-tag .amount{font-family:'Fraunces',serif; font-size:1.35rem; font-weight:700; color:var(--emerald);}
+  .btn-outline{
+    border:1.5px solid var(--ink); background:none; color:var(--ink);
+    padding:9px 16px; border-radius:6px; font-size:0.82rem; font-weight:600;
+    transition:all .2s;
+  }
+  .btn-outline:hover{background:var(--ink); color:var(--on-dark);}
+
+  /* ---------- Trust strip ---------- */
+  .trust{
+    background:var(--emerald); color:var(--on-dark);
+    padding:40px 24px;
+  }
+  .trust-inner{
+    max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; flex-wrap:wrap; gap:24px;
+  }
+  .trust-item{flex:1 1 200px;}
+  .trust-item .num{font-family:'Fraunces',serif; font-size:2rem; font-weight:700; color:var(--gold-light);}
+  .trust-item .label{font-size:0.82rem; opacity:0.85; margin-top:4px;}
+
+  /* ---------- About ---------- */
+  .about{display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center;}
+  .about-img{border-radius:10px; overflow:hidden; box-shadow:var(--shadow);}
+  .about-text .section-tag{margin-bottom:14px;}
+  .about-text p{line-height:1.75; color:#4d4d46; margin-top:18px; font-size:1rem;}
+  .about-stats{display:flex; gap:36px; margin-top:28px;}
+  .about-stats div .n{font-family:'Fraunces',serif; font-weight:700; font-size:1.7rem; color:var(--emerald);}
+  .about-stats div .l{font-size:0.78rem; color:#767668;}
+
+  /* ---------- Footer ---------- */
+  footer{background:var(--ink); color:rgba(246,241,231,0.75); padding:60px 24px 30px;}
+  .footer-inner{max-width:1180px; margin:0 auto; display:flex; justify-content:space-between; flex-wrap:wrap; gap:40px;}
+  .footer-col h4{color:var(--on-dark); font-family:'Fraunces',serif; font-size:1rem; margin-bottom:14px;}
+  .footer-col a{display:block; text-decoration:none; font-size:0.87rem; margin-bottom:8px; opacity:0.85;}
+  .footer-col a:hover{color:var(--gold-light);}
+  .footer-bottom{
+    max-width:1180px; margin:40px auto 0; padding-top:24px; border-top:1px solid rgba(246,241,231,0.12);
+    font-size:0.78rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
+  .demo-badge{
+    font-family:'Space Mono',monospace; font-size:0.68rem; letter-spacing:0.05em;
+    color:var(--gold-light); border:1px solid rgba(198,161,91,0.4); padding:4px 10px; border-radius:999px;
+  }
+
+  /* ---------- Cart Drawer ---------- */
+  .overlay{
+    position:fixed; inset:0; background:rgba(13,36,56,0.45); z-index:90;
+    opacity:0; pointer-events:none; transition:opacity .25s;
+  }
+  .overlay.open{opacity:1; pointer-events:auto;}
+  .drawer{
+    position:fixed; top:0; right:0; height:100%; width:420px; max-width:92vw;
+    background:var(--paper); z-index:95; box-shadow:-20px 0 40px rgba(0,0,0,0.25);
+    transform:translateX(100%); transition:transform .3s ease; display:flex; flex-direction:column;
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{
+    padding:24px; background:var(--ink); color:var(--on-dark);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .drawer-head h3{font-size:1.2rem;}
+  .close-btn{background:none; border:none; color:inherit; font-size:1.4rem; line-height:1;}
+  .drawer-body{flex:1; overflow-y:auto; padding:20px 24px;}
+  .empty-cart{text-align:center; color:#8a8a80; padding:60px 10px; font-size:0.9rem;}
+  .cart-item{
+    display:flex; gap:14px; padding:16px 0; border-bottom:1px dashed rgba(43,43,40,0.2);
+  }
+  .cart-item img{width:72px; height:72px; object-fit:cover; border-radius:6px; flex-shrink:0;}
+  .ci-info{flex:1; display:flex; flex-direction:column; gap:4px;}
+  .ci-info .name{font-family:'Fraunces',serif; font-weight:600; font-size:0.98rem;}
+  .ci-info .sub{font-size:0.76rem; color:#8a8a80; font-family:'Space Mono',monospace;}
+  .qty-row{display:flex; align-items:center; gap:10px; margin-top:4px;}
+  .qty-btn{
+    width:24px; height:24px; border-radius:50%; border:1px solid rgba(43,43,40,0.3);
+    background:#fff; font-size:0.85rem; line-height:1; display:flex; align-items:center; justify-content:center;
+  }
+  .ci-price{font-family:'Space Mono',monospace; font-weight:700; color:var(--emerald); white-space:nowrap;}
+  .remove-link{font-size:0.72rem; color:var(--red-stamp); background:none; border:none; text-decoration:underline; padding:0; margin-top:2px; align-self:flex-start;}
+  .drawer-foot{
+    padding:22px 24px; border-top:2px dashed var(--ink); background:var(--paper-dim);
+  }
+  .total-row{display:flex; justify-content:space-between; font-family:'Fraunces',serif; font-size:1.3rem; font-weight:700; margin-bottom:16px;}
+  .btn-primary{
+    width:100%; background:var(--emerald); color:var(--on-dark); border:none;
+    padding:15px; border-radius:6px; font-weight:700; font-size:0.95rem;
+    transition:background .2s;
+  }
+  .btn-primary:hover{background:#153d33;}
+  .btn-primary:disabled{opacity:0.5; cursor:not-allowed;}
+
+  /* ---------- Modal (detail + checkout) ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(13,36,56,0.6); z-index:100;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    opacity:0; pointer-events:none; transition:opacity .25s;
+  }
+  .modal-overlay.open{opacity:1; pointer-events:auto;}
+  .modal{
+    background:var(--paper); border-radius:12px; max-width:760px; width:100%;
+    max-height:88vh; overflow-y:auto; box-shadow:0 30px 60px rgba(0,0,0,0.35);
+    position:relative;
+  }
+  .modal-close{
+    position:absolute; top:16px; right:16px; z-index:2;
+    background:rgba(13,36,56,0.7); color:var(--on-dark); border:none;
+    width:34px; height:34px; border-radius:50%; font-size:1.1rem;
+  }
+  .detail-hero{height:260px; overflow:hidden; border-radius:12px 12px 0 0;}
+  .detail-hero img{width:100%; height:100%; object-fit:cover;}
+  .detail-body{padding:32px;}
+  .detail-body h2{font-size:1.8rem; margin-bottom:8px;}
+  .detail-meta{display:flex; gap:16px; font-family:'Space Mono',monospace; font-size:0.78rem; color:var(--emerald); margin-bottom:18px; flex-wrap:wrap;}
+  .detail-desc{color:#4d4d46; line-height:1.7; margin-bottom:22px;}
+  .itinerary{list-style:none; padding:0; margin:0 0 24px; border-left:2px solid var(--gold);}
+  .itinerary li{padding:0 0 18px 22px; position:relative; font-size:0.9rem; line-height:1.5;}
+  .itinerary li::before{
+    content:''; position:absolute; left:-6px; top:2px; width:10px; height:10px;
+    border-radius:50%; background:var(--gold);
+  }
+  .itinerary li b{display:block; font-family:'Fraunces',serif; font-size:1rem; margin-bottom:2px; color:var(--ink);}
+  .detail-purchase{
+    display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;
+    background:var(--paper-dim); padding:20px; border-radius:8px;
+  }
+  .pax-selector{display:flex; align-items:center; gap:12px;}
+  .pax-selector label{font-family:'Space Mono',monospace; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.08em;}
+
+  /* ---------- Checkout ---------- */
+  .checkout-steps{display:flex; gap:8px; padding:24px 32px 0;}
+  .step-dot{
+    flex:1; height:4px; border-radius:4px; background:rgba(43,43,40,0.15);
+  }
+  .step-dot.active{background:var(--emerald);}
+  .co-body{padding:28px 32px 32px;}
+  .co-body h2{font-size:1.5rem; margin-bottom:22px;}
+  .form-row{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px;}
+  .form-row.full{grid-template-columns:1fr;}
+  .form-group label{
+    display:block; font-size:0.75rem; font-family:'Space Mono',monospace; text-transform:uppercase;
+    letter-spacing:0.06em; color:var(--emerald); margin-bottom:6px;
+  }
+  .form-group input{
+    width:100%; padding:12px 14px; border:1.5px solid rgba(43,43,40,0.2); border-radius:6px;
+    font-family:'Inter',sans-serif; font-size:0.92rem; background:#fff;
+  }
+  .form-group input:focus{outline:none; border-color:var(--emerald);}
+  .pay-methods{display:flex; flex-direction:column; gap:12px; margin:20px 0;}
+  .pay-option{
+    display:flex; align-items:center; gap:14px; border:1.5px solid rgba(43,43,40,0.18);
+    border-radius:8px; padding:16px; transition:all .2s;
+  }
+  .pay-option input{margin:0;}
+  .pay-option.selected{border-color:var(--emerald); background:rgba(31,75,63,0.05);}
+  .pay-option .pm-icon{
+    width:38px; height:38px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-family:'Space Mono',monospace; font-size:0.7rem; color:#fff; flex-shrink:0;
+  }
+  .pm-mp{background:#00b1ea;}
+  .pm-dni{background:#0a4b8c;}
+  .pm-card{background:var(--ink);}
+  .pay-option .pm-name{font-weight:600; font-size:0.92rem;}
+  .pay-option .pm-desc{font-size:0.76rem; color:#8a8a80;}
+  .card-fields{margin-top:10px;}
+  .qr-placeholder{
+    display:grid; grid-template-columns:repeat(9,1fr); gap:2px;
+    width:140px; height:140px; padding:8px; margin:12px auto;
+    background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.08);
+  }
+  .qr-placeholder div{background:#fff; border-radius:1px;}
+  .qr-placeholder div.on{background:var(--ink);}
+  .qr-pay{
+    border:2px dashed rgba(0,177,234,0.3); border-radius:10px; padding:20px;
+    text-align:center; margin-top:12px;
+  }
+  .qr-pay .label{font-family:'Space Mono',monospace; font-size:0.7rem; color:#5b5b52; margin-bottom:8px;}
+  .dni-fields{margin-top:12px;}
+  .dni-note{
+    font-size:0.75rem; color:#5b5b52; margin-top:10px; padding:10px 12px;
+    background:var(--paper-dim); border-radius:6px; border-left:3px solid #0a4b8c;
+  }
+  .demo-note{
+    display:flex; gap:10px; align-items:flex-start; background:var(--paper-dim);
+    border-left:3px solid var(--gold); padding:12px 14px; border-radius:0 6px 6px 0;
+    font-size:0.78rem; color:#5b5b52; margin-top:18px;
+  }
+  .co-summary{
+    background:var(--paper-dim); border-radius:8px; padding:16px 18px; margin-bottom:20px;
+    display:flex; justify-content:space-between; font-family:'Space Mono',monospace; font-size:0.85rem;
+  }
+  .btn-row{display:flex; gap:12px; margin-top:22px;}
+  .btn-secondary{
+    flex:1; background:none; border:1.5px solid var(--ink); color:var(--ink);
+    padding:14px; border-radius:6px; font-weight:600;
+  }
+  .btn-row .btn-primary{flex:2;}
+
+  /* Processing */
+  .processing{ text-align:center; padding:60px 32px;}
+  .spinner{
+    width:56px; height:56px; border:4px solid rgba(31,75,63,0.15); border-top-color:var(--emerald);
+    border-radius:50%; margin:0 auto 24px; animation:spin 0.9s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* Success */
+  .success{text-align:center; padding:50px 32px;}
+  .success-stamp{
+    width:120px; height:120px; border:4px solid var(--red-stamp); border-radius:50%;
+    color:var(--red-stamp); display:flex; align-items:center; justify-content:center;
+    flex-direction:column; margin:0 auto 26px; transform:rotate(-10deg);
+    font-family:'Space Mono',monospace; animation:stampIn .4s ease;
+  }
+  @keyframes stampIn{from{transform:scale(1.6) rotate(-10deg); opacity:0;} to{transform:scale(1) rotate(-10deg); opacity:1;}}
+  .success-stamp .s1{font-size:1.05rem; font-weight:700; letter-spacing:0.05em;}
+  .success-stamp .s2{font-size:0.6rem; margin-top:4px;}
+  .conf-code{
+    font-family:'Space Mono',monospace; background:var(--paper-dim); display:inline-block;
+    padding:10px 20px; border-radius:6px; font-size:1rem; letter-spacing:0.1em; margin:14px 0 20px;
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 980px){
+    .grid{grid-template-columns:repeat(2,1fr);}
+    .about{grid-template-columns:1fr;}
+  }
+  @media (max-width: 760px){
+    nav.links{display:none;}
+    .menu-toggle{display:block;}
+    .grid{grid-template-columns:1fr;}
+    .boarding-bar{flex-direction:column;}
+    .bfield{border-right:none; border-bottom:1px solid rgba(43,43,40,0.1);}
+    .bfield:last-child{border-bottom:none;}
+    .btn-search{width:100%; justify-content:center; border-radius:0 0 6px 6px;}
+    .section{padding:60px 20px;}
+    .drawer{width:100%; max-width:100%;}
+    .form-row{grid-template-columns:1fr;}
+    .detail-purchase{flex-direction:column; align-items:stretch;}
+  }
+  @media (max-width: 480px){
+    .hero{padding-top:110px;}
+    .hero h1{font-size:2.1rem;}
+  }
+
+  /* ---------- Planet logo ---------- */
+  .logo em.v-cursiva{font-family:'Fraunces',serif; font-style:italic; font-weight:700; letter-spacing:0;}
+  .planet-g{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:1.15em; height:1.15em; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #5ba3d9, #1a5276);
+    font-size:inherit; vertical-align:middle; margin:0 1px;
+    position:relative; flex-shrink:0;
+  }
+  .planet-g::after{
+    content:''; position:absolute;
+    width:150%; height:2px;
+    background:rgba(198,161,91,0.45);
+    border-radius:50%; top:44%; left:-25%;
+    transform:rotate(-15deg);
+  }
+  .planet-g .g-icon{color:var(--gold-light); font-size:0.6em; line-height:1; opacity:0.8;}
+
+  /* ---------- Settings dropdown ---------- */
+  .settings-wrap{position:relative;}
+  .settings-btn{
+    background:none; border:1px solid rgba(246,241,231,0.25); color:var(--on-dark);
+    width:36px; height:36px; border-radius:50%; font-size:1rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:background .2s;
+  }
+  .settings-btn:hover{background:rgba(198,161,91,0.15); border-color:var(--gold);}
+  .settings-drop{
+    position:absolute; top:calc(100% + 8px); right:0; z-index:60;
+    background:var(--paper); color:var(--charcoal); min-width:200px;
+    border-radius:8px; box-shadow:0 12px 40px rgba(0,0,0,0.2);
+    opacity:0; pointer-events:none; transform:translateY(-6px);
+    transition:all .2s; padding:8px;
+  }
+  .settings-drop.open{opacity:1; pointer-events:auto; transform:translateY(0);}
+  .settings-drop .sd-item{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 12px; border-radius:6px; font-size:0.85rem;
+    transition:background .15s;
+  }
+  .settings-drop .sd-item:hover{background:rgba(43,43,40,0.06);}
+  body.dark-mode .settings-drop{background:#262624; color:#e0ddd5;}
+  body.dark-mode .settings-drop .sd-item:hover{background:rgba(255,255,255,0.06);}
+  .settings-drop .sd-label{display:flex; align-items:center; gap:8px;}
+  .settings-drop hr{border:none; border-top:1px solid rgba(43,43,40,0.12); margin:6px 0;}
+  body.dark-mode .settings-drop hr{border-color:rgba(255,255,255,0.1);}
+  .toggle-switch{
+    width:36px; height:20px; border-radius:999px; background:rgba(43,43,40,0.2);
+    position:relative; cursor:pointer; transition:background .2s; flex-shrink:0;
+  }
+  .toggle-switch.on{background:var(--emerald);}
+  .toggle-switch::after{
+    content:''; position:absolute; top:2px; left:2px;
+    width:16px; height:16px; border-radius:50%; background:#fff;
+    transition:transform .2s;
+  }
+  .toggle-switch.on::after{transform:translateX(16px);}
+
+  /* ---------- Dark mode ---------- */
+  body.dark-mode{
+    --paper:#1e1e1c;
+    --paper-dim:#2a2a27;
+    --charcoal:#e0ddd5;
+    --emerald:#3fa87e;
+    --red-stamp:#d06a52;
+    --muted:#9a9a92;
+    background:#1a1a18;
+    color:#e0ddd5;
+  }
+  body.dark-mode .card{background:#262624;}
+  body.dark-mode .test-card{background:#262624;}
+  body.dark-mode .card-desc,body.dark-mode .card-meta,body.dark-mode .review-item .r-text,body.dark-mode .about-text p,body.dark-mode .detail-desc{color:#b0ada5;}
+  body.dark-mode .section-desc,body.dark-mode .about-stats .l,body.dark-mode .search-tools .price-range,body.dark-mode .empty-cart,body.dark-mode .cuotas-info,body.dark-mode .qr-pay .label{color:var(--muted);}
+  body.dark-mode .form-group input,body.dark-mode .cuotas-selector select,body.dark-mode .discount-row input,body.dark-mode .search-tools input,body.dark-mode .search-tools select{background:#33332f; color:#e0ddd5; border-color:rgba(255,255,255,0.22);}
+  body.dark-mode select option{background:#1e1e1c; color:#e0ddd5;}
+  body.dark-mode .bfield select,body.dark-mode .bfield input{color:#e0ddd5;}
+  body.dark-mode .bfield{border-right-color:rgba(255,255,255,0.1); border-bottom-color:rgba(255,255,255,0.1);}
+  body.dark-mode .qty-btn{background:#33332f; border-color:rgba(255,255,255,0.25); color:#e0ddd5;}
+  body.dark-mode .chip{color:#d8d5cc; border-color:rgba(255,255,255,0.22);}
+  body.dark-mode .chip.active,body.dark-mode .chip:hover{background:var(--ink); color:var(--on-dark); border-color:var(--ink);}
+  body.dark-mode .itinerary li b{color:#e0ddd5;}
+  body.dark-mode .reviews-section{border-top-color:rgba(255,255,255,0.15);}
+  body.dark-mode .review-item{border-bottom-color:rgba(255,255,255,0.1);}
+  body.dark-mode .card-footer,body.dark-mode .cart-item,body.dark-mode .cart-summary .cs-item,body.dark-mode .receipt td{border-color:rgba(255,255,255,0.12);}
+  body.dark-mode .step-dot{background:rgba(255,255,255,0.14);}
+  body.dark-mode .pay-option{border-color:rgba(255,255,255,0.2);}
+  body.dark-mode .pay-option.selected{border-color:var(--emerald); background:rgba(63,168,126,0.15);}
+  body.dark-mode .btn-outline,body.dark-mode .btn-secondary{color:#e0ddd5; border-color:rgba(255,255,255,0.45);}
+  body.dark-mode .btn-outline:hover,body.dark-mode .btn-secondary:hover{background:#e0ddd5; color:#1a1a18; border-color:#e0ddd5;}
+  body.dark-mode .drawer-foot{border-top-color:rgba(255,255,255,0.15);}
+  body.dark-mode #nosotros{background:#1e1e1c !important;}
+  body.dark-mode .settings-drop{background:#262624; color:#e0ddd5;}
+  body.dark-mode .settings-drop .sd-item:hover{background:rgba(255,255,255,0.06);}
+  body.dark-mode .settings-drop hr{border-color:rgba(255,255,255,0.1);}
+  body.dark-mode .currency-select{color:#e0ddd5; border-color:rgba(255,255,255,0.25);}
+  body.dark-mode .toggle-switch{background:rgba(255,255,255,0.25);}
+  body.dark-mode .co-summary{background:#33332f;}
+  body.dark-mode .demo-note,body.dark-mode .dni-note{background:#33332f; color:var(--muted);}
+  body.dark-mode .success-stamp{border-color:#d06a52; color:#d06a52;}
+  body.dark-mode .pax-selector label{color:#b0ada5;}
+  body.dark-mode .price-tag .amount{color:#5ece8a;}
+  body.dark-mode .type-badge.tb-paquete{color:#5ece8a; background:rgba(63,168,126,0.15);}
+  body.dark-mode .type-badge.tb-vuelo{color:#4ec8f0; background:rgba(0,177,234,0.15);}
+  body.dark-mode .type-badge.tb-hotel{color:#d4b45f; background:rgba(198,161,91,0.18);}
+  body.dark-mode .conf-code{background:#33332f; color:#e0ddd5;}
+  body.dark-mode .receipt .r-label{color:var(--muted);}
+  body.dark-mode .card:hover{box-shadow:0 18px 34px rgba(0,0,0,0.55);}
+  .dark-toggle{
+    background:none; border:none; color:var(--on-dark); font-size:1.1rem; padding:4px 8px;
+    cursor:pointer; opacity:0.7; transition:opacity .2s;
+  }
+  .dark-toggle:hover{opacity:1;}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; bottom:24px; right:24px; z-index:200;
+    background:var(--emerald); color:var(--on-dark); padding:14px 22px;
+    border-radius:8px; font-size:0.88rem; font-weight:500;
+    box-shadow:0 8px 30px rgba(0,0,0,0.25);
+    opacity:0; transform:translateY(20px); pointer-events:none;
+    transition:all .3s ease; max-width:320px;
+  }
+  .toast.show{opacity:1; transform:translateY(0); pointer-events:auto;}
+
+  /* ---------- Search tools bar ---------- */
+  .search-tools{
+    display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:28px;
+  }
+  .search-tools .st-input{
+    flex:2 1 220px; position:relative;
+  }
+  .search-tools .st-input input{
+    width:100%; padding:11px 14px 11px 38px; border:1.5px solid rgba(43,43,40,0.18);
+    border-radius:8px; font-family:'Inter',sans-serif; font-size:0.9rem; background:#fff;
+  }
+  .search-tools .st-input input:focus{outline:none; border-color:var(--emerald);}
+  .search-tools .st-input .ico{position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#8a8a80; font-size:0.9rem;}
+  body.dark-mode .search-tools .st-input input{background:#33332f; color:#e0ddd5;}
+  .search-tools select{
+    padding:11px 14px; border:1.5px solid rgba(43,43,40,0.18); border-radius:8px;
+    font-family:'Inter',sans-serif; font-size:0.85rem; background:#fff;
+  }
+  body.dark-mode .search-tools select{background:#33332f; color:#e0ddd5;}
+  .search-tools .price-range{display:flex; align-items:center; gap:8px; font-size:0.78rem; color:#5b5b52;}
+  .search-tools .price-range input[type=range]{width:140px; accent-color:var(--emerald);}
+
+  /* ---------- Rating stars ---------- */
+  .stars-row{display:flex; align-items:center; gap:6px;}
+  .stars-row .stars{color:var(--gold); font-size:0.78rem; letter-spacing:2px;}
+  .stars-row .rating-num{font-family:'Space Mono',monospace; font-size:0.78rem; font-weight:600;}
+  .stars-row .rating-count{font-size:0.72rem; color:#8a8a80;}
+
+  /* ---------- Reviews detail ---------- */
+  .reviews-section{margin-top:24px; border-top:1px dashed rgba(43,43,40,0.2); padding-top:20px;}
+  .reviews-section h4{font-family:'Fraunces',serif; font-size:1.05rem; margin-bottom:14px;}
+  .review-item{
+    padding:12px 0; border-bottom:1px dashed rgba(43,43,40,0.1);
+  }
+  .review-item:last-child{border-bottom:none;}
+  .review-item .r-header{display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;}
+  .review-item .r-author{font-weight:600; font-size:0.85rem;}
+  .review-item .r-date{font-size:0.7rem; color:#8a8a80;}
+  .review-item .r-stars{color:var(--gold); font-size:0.78rem; letter-spacing:1px;}
+  .review-item .r-text{font-size:0.85rem; color:#4d4d46; line-height:1.5;}
+  body.dark-mode .review-item .r-text{color:#b0ada5;}
+
+  /* ---------- Comment form (solo clientes) ---------- */
+  .comment-form{margin-top:20px; border-top:1px dashed rgba(43,43,40,0.2); padding-top:18px;}
+  .comment-form h4{font-family:'Fraunces',serif; font-size:1rem; margin-bottom:10px;}
+  .stars-input{display:flex; gap:6px; margin-bottom:12px;}
+  .star-btn{
+    background:none; border:none; font-size:1.4rem; line-height:1; padding:0; cursor:pointer;
+    color:#c9c2b2; transition:color .15s;
+  }
+  .star-btn.on{color:var(--gold);}
+  .comment-form textarea{
+    width:100%; min-height:90px; resize:vertical; padding:12px 14px;
+    border:1.5px solid rgba(43,43,40,0.2); border-radius:6px;
+    font-family:'Inter',sans-serif; font-size:0.9rem; background:#fff; color:inherit;
+  }
+  .comment-form textarea:focus{outline:none; border-color:var(--emerald);}
+  .comment-actions{
+    display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; flex-wrap:wrap;
+  }
+  .comment-hint{font-size:0.75rem; color:var(--emerald); font-weight:600;}
+  .comment-locked{
+    margin-top:20px; padding:18px; border-radius:8px; background:var(--paper-dim);
+    border-left:3px solid var(--gold); font-size:0.87rem;
+    display:flex; flex-direction:column; gap:8px; align-items:flex-start;
+  }
+  .comment-locked b{font-family:'Fraunces',serif; font-size:0.98rem;}
+  .verified-badge{
+    display:inline-block; margin-left:8px; font-family:'Space Mono',monospace; font-size:0.6rem;
+    color:var(--emerald); border:1px solid currentColor; padding:1px 6px; border-radius:999px;
+    vertical-align:middle; letter-spacing:0.04em; white-space:nowrap;
+  }
+  body.dark-mode .comment-form{border-top-color:rgba(255,255,255,0.15);}
+  body.dark-mode .star-btn{color:#8a8a80;}
+  body.dark-mode .comment-form textarea{background:#33332f; color:#e0ddd5; border-color:rgba(255,255,255,0.22);}
+  body.dark-mode .comment-locked{background:#2a2a27;}
+  body.dark-mode .verified-badge{color:#5ece8a;}
+
+  /* ---------- Currency ---------- */
+  .currency-select{
+    padding:4px 8px; border:1px solid rgba(43,43,40,0.2); border-radius:4px;
+    font-family:'Inter',sans-serif; font-size:0.78rem; background:transparent;
+  }
+  body.dark-mode .currency-select{color:#e0ddd5; border-color:rgba(255,255,255,0.2);}
+  .type-badge{
+    display:inline-flex; align-items:center; gap:4px;
+    font-family:'Space Mono',monospace; font-size:0.65rem; text-transform:uppercase;
+    letter-spacing:0.06em; padding:3px 10px; border-radius:999px; font-weight:600;
+  }
+  .tb-paquete{background:rgba(31,75,63,0.12); color:var(--emerald);}
+  .tb-vuelo{background:rgba(0,177,234,0.12); color:#0090c0;}
+  .tb-hotel{background:rgba(198,161,91,0.2); color:#8f7235;}
+
+  /* ---------- Testimonials ---------- */
+  .test-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:28px;
+  }
+  .test-card{
+    background:#fff; border-radius:10px; padding:28px; box-shadow:0 8px 24px rgba(0,0,0,0.06);
+    display:flex; flex-direction:column; gap:14px;
+  }
+  body.dark-mode .test-card{background:#262624;}
+  .test-card .stars{color:var(--gold); font-size:0.9rem; letter-spacing:4px;}
+  .test-card blockquote{font-size:0.88rem; line-height:1.6; color:#5b5b52; margin:0; font-style:italic;}
+  body.dark-mode .test-card blockquote{color:#b0ada5;}
+  .test-card .test-author{display:flex; align-items:center; gap:12px; margin-top:auto;}
+  .test-card .test-avatar{
+    width:40px; height:40px; border-radius:50%; background:var(--paper-dim);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Mono',monospace; font-weight:700; font-size:0.8rem; color:var(--emerald);
+  }
+  .test-card .test-name{font-weight:600; font-size:0.85rem;}
+  .test-card .test-dest{font-size:0.72rem; color:#8a8a80;}
+
+  /* ---------- Installments ---------- */
+  .cuotas-selector{margin-top:12px;}
+  .cuotas-selector select{
+    width:100%; padding:12px 14px; border:1.5px solid rgba(43,43,40,0.2);
+    border-radius:6px; font-family:'Inter',sans-serif; font-size:0.9rem; background:#fff;
+  }
+  body.dark-mode .cuotas-selector select{background:#33332f; color:#e0ddd5;}
+  .cuotas-info{font-size:0.75rem; color:#5b5b52; margin-top:6px;}
+
+  /* ---------- Discount ---------- */
+  .discount-row{display:flex; gap:8px; margin-top:14px;}
+  .discount-row input{
+    flex:1; padding:12px 14px; border:1.5px solid rgba(43,43,40,0.2);
+    border-radius:6px; font-family:'Inter',sans-serif; font-size:0.85rem; background:#fff;
+  }
+  body.dark-mode .discount-row input{background:#33332f; color:#e0ddd5;}
+  .discount-row input:focus{outline:none; border-color:var(--emerald);}
+  .discount-row button{
+    padding:12px 18px; border:1.5px solid var(--gold); background:var(--gold);
+    color:var(--ink); border-radius:6px; font-weight:600; font-size:0.82rem; white-space:nowrap;
+  }
+  .discount-row button:hover{background:var(--gold-light);}
+  .discount-msg{font-size:0.75rem; margin-top:4px; min-height:1.2em;}
+  .discount-msg.ok{color:var(--emerald);}
+  .discount-msg.err{color:var(--red-stamp);}
+
+  /* ---------- Receipt ---------- */
+  .receipt{
+    background:#fff; border:2px dashed var(--emerald); border-radius:10px;
+    padding:24px; margin-top:18px; text-align:left; font-size:0.82rem;
+  }
+  body.dark-mode .receipt{background:#262624;}
+  .receipt h4{font-family:'Fraunces',serif; font-size:1rem; margin-bottom:12px;}
+  .receipt table{width:100%; border-collapse:collapse;}
+  .receipt td{padding:6px 0; border-bottom:1px dashed rgba(43,43,40,0.15);}
+  .receipt td:last-child{text-align:right; font-family:'Space Mono',monospace;}
+  .receipt .r-total td{font-weight:700; border-bottom:none; padding-top:10px; font-size:0.95rem;}
+  .receipt .r-disc td{color:var(--emerald);}
+  .receipt .r-label{color:#5b5b52; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em;}
+
+  /* ---------- Cart summary in checkout ---------- */
+  .cart-summary{margin-bottom:18px;}
+  .cart-summary .cs-item{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 0; border-bottom:1px dashed rgba(43,43,40,0.12);
+    font-size:0.82rem;
+  }
+  .cart-summary .cs-item:last-child{border-bottom:none;}
+  .cs-item .cs-name{font-weight:500;}
+  .cs-item .cs-qty{color:#8a8a80; font-size:0.72rem;}
+  .cs-item .cs-price{font-family:'Space Mono',monospace; font-weight:600;}
+
+  /* ---------- Print receipt ---------- */
+  @media print{
+    body *{visibility:hidden;}
+    #receiptArea,#receiptArea *{visibility:visible;}
+    #receiptArea{position:fixed; inset:0; padding:40px; background:#fff; color:#000;}
+    #receiptArea .r-label{color:#5b5b52;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">
+      <span class="stamp-mini"><em class="v-cursiva">V</em><span class="planet-g"><span class="g-icon">⊕</span></span></span>
+      <em class="v-cursiva">V</em><span class="planet-g"><span class="g-icon">⊕</span></span>lta
+    </div>
+    <nav class="links">
+      <a href="#paquetes">Paquetes</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+    <div class="nav-right">
+      <div class="settings-wrap">
+        <button class="settings-btn" onclick="toggleSettings()" aria-label="Ajustes">⚙</button>
+        <div class="settings-drop" id="settingsDrop">
+          <div class="sd-item">
+            <span class="sd-label">🌙 Modo oscuro</span>
+            <span class="toggle-switch" id="darkSwitch" onclick="toggleDarkMode();event.stopPropagation();"></span>
+          </div>
+          <div class="sd-item">
+            <span class="sd-label">💱 Moneda</span>
+            <select class="currency-select" id="currencySel" onchange="changeCurrency()">
+              <option value="ARS">ARS $</option>
+              <option value="USD">USD $</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <button class="cart-btn" onclick="toggleCart(true)" aria-label="Abrir carrito">
+        🧳 Carrito <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow-stamp">✈ Volta · Agencia de viajes</span>
+    <h1>Dale la vuelta al mundo, <em>empezá por acá.</em></h1>
+    <p class="sub">Viajes, vuelos y hoteles a los destinos que sueñas. Elegí, sumá al carrito y reservá en minutos.</p>
+
+    <div class="boarding-bar">
+      <div class="bfield">
+        <label for="fDestino">Destino</label>
+        <select id="fDestino" onchange="applyFilters()">
+          <option value="todos">Cualquiera</option>
+        </select>
+      </div>
+      <div class="bfield">
+        <label for="fPersonas">Pasajeros</label>
+        <input type="number" id="fPersonas" min="1" value="2">
+      </div>
+      <div class="bfield">
+        <label for="fPresupuesto">Presupuesto máx.</label>
+        <select id="fPresupuesto" onchange="applyFilters()">
+          <option value="99999999">Sin límite</option>
+          <option value="500000">Hasta $500.000</option>
+          <option value="900000">Hasta $900.000</option>
+          <option value="1500000">Hasta $1.500.000</option>
+        </select>
+      </div>
+      <div class="bfield">
+        <button class="btn-search" onclick="document.getElementById('paquetes').scrollIntoView()">Buscar →</button>
+      </div>
+    </div>
+  </div>
+  <div class="hero-space"></div>
+</section>
+
+<div class="trust">
+  <div class="trust-inner">
+    <div class="trust-item"><div class="num">+12.000</div><div class="label">Viajeros embarcados</div></div>
+    <div class="trust-item"><div class="num">28</div><div class="label">Destinos activos</div></div>
+    <div class="trust-item"><div class="num">4.9/5</div><div class="label">Calificación promedio</div></div>
+    <div class="trust-item"><div class="num">24/7</div><div class="label">Asistencia al viajero</div></div>
+  </div>
+</div>
+
+<section class="section" id="paquetes">
+    <div class="section-head">
+      <div>
+        <span class="section-tag">Catálogo</span>
+        <h2>Viajes, vuelos y hoteles</h2>
+      </div>
+      <p class="section-desc">Encontrá tu próximo destino. Filtramos por texto, precio y categoría.</p>
+    </div>
+    <div class="search-tools">
+      <div class="st-input">
+        <span class="ico">🔍</span>
+        <input type="text" id="searchText" placeholder="Buscá por destino, país o palabra clave…" oninput="applyFilters()">
+      </div>
+      <select id="sortBy" onchange="applyFilters()">
+        <option value="default">Ordenar por</option>
+        <option value="precio-asc">Menor precio</option>
+        <option value="precio-desc">Mayor precio</option>
+        <option value="duracion-asc">Menor duración</option>
+        <option value="duracion-desc">Mayor duración</option>
+        <option value="alpha">A-Z</option>
+      </select>
+      <div class="price-range">
+        <span>Presupuesto:</span>
+        <input type="range" id="priceSlider" min="0" max="2000000" step="50000" value="2000000" oninput="updatePriceLabel(); applyFilters();">
+        <span id="priceLabel">$2.000.000</span>
+      </div>
+    </div>
+    <div class="filters" id="filterChips"></div>
+    <div class="grid" id="grid"></div>
+</section>
+
+<section class="section" id="nosotros" style="background:#fff;">
+  <div class="about container" style="padding:0;">
+    <div class="about-img">
+      <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=70" alt="Personas planificando un viaje con mapas">
+    </div>
+    <div class="about-text">
+      <span class="section-tag">Nosotros</span>
+      <h2>Armamos viajes, no solo pasajes.</h2>
+      <p>Volta nació de una idea simple: cada destino debería sentirse como una vuelta al mundo nueva. Curamos cada viaje con hoteles verificados, itinerarios pensados y precios claros, sin letra chica.</p>
+      <div class="about-stats">
+        <div><div class="n">2019</div><div class="l">Desde</div></div>
+        <div><div class="n">98%</div><div class="l">Clientes conformes</div></div>
+        <div><div class="n">15</div><div class="l">Países</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="testimonios" style="background:var(--paper-dim);">
+  <div class="section-head container" style="padding:0;">
+    <div>
+      <span class="section-tag">Testimonios</span>
+      <h2>Lo que dicen nuestros viajeros</h2>
+    </div>
+    <p class="section-desc">Experiencias reales de personas que viajaron con Volta.</p>
+  </div>
+  <div class="test-grid container" id="testGrid" style="padding:0;"></div>
+</section>
+
+<footer id="contacto">
+  <div class="footer-inner">
+    <div class="footer-col">
+      <div class="logo" style="margin-bottom:14px;"><em class="v-cursiva">V</em><span class="planet-g"><span class="g-icon">⊕</span></span>lta</div>
+      <p style="font-size:0.85rem; max-width:260px; opacity:0.75;">Proyecto escolar de e-commerce turístico. Todos los pagos de esta demo son simulados.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explorar</h4>
+      <a href="#paquetes">Paquetes</a>
+      <a href="#nosotros">Nosotros</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contacto</h4>
+      <a href="#">hola@volta.travel</a>
+      <a href="#">+54 11 5555-0000</a>
+      <a href="#">Berazategui, Buenos Aires</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Volta — Proyecto Expo Técnica</span>
+    <span class="demo-badge">MODO DEMO · sin cobros reales</span>
+  </div>
+</footer>
+
+<!-- Cart -->
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+<aside class="drawer" id="drawer" aria-label="Carrito de compras">
+  <div class="drawer-head">
+    <h3>Tu carrito</h3>
+    <button class="close-btn" onclick="toggleCart(false)" aria-label="Cerrar carrito">✕</button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot" id="cartFoot" style="display:none;">
+    <div class="total-row"><span>Total</span><span id="cartTotal" class="mono">$0</span></div>
+    <button class="btn-primary" onclick="openCheckout()">Ir a pagar</button>
+  </div>
+</aside>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="detailOverlay" onclick="if(event.target===this) closeAll()">
+  <div class="modal" id="detailModal"></div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal-overlay" id="checkoutOverlay" onclick="if(event.target===this) closeAll()">
+  <div class="modal" id="checkoutModal"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Hidden receipt area for printing -->
+<div id="receiptArea" style="display:none;"></div>
+
+<script>
+/* ---------------- Data ---------------- */
+const packages = [
+  {id:'brc',code:'BRC',type:'paquete',destino:'Bariloche',pais:'Argentina',dias:5,noches:4,precio:420000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Catedral_desde_el_Lago_Nahuel_Huapi_-_panoramio.jpg/1280px-Catedral_desde_el_Lago_Nahuel_Huapi_-_panoramio.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Catedral_desde_el_Lago_Nahuel_Huapi_-_panoramio.jpg/1280px-Catedral_desde_el_Lago_Nahuel_Huapi_-_panoramio.jpg',resumen:'Lagos, montañas y chocolate. Un clásico patagónico con hotel frente al Nahuel Huapi.',itinerario:[['Día 1','Llegada y city tour por el centro cívico.'],['Día 2','Circuito Chico y Cerro Campanario.'],['Día 3','Excursión a Villa La Angostura.'],['Día 4','Día libre: ski o trekking opcional.'],['Día 5','Regreso.']]},
+  {id:'igu',code:'IGU',type:'paquete',destino:'Iguazú',pais:'Argentina',dias:4,noches:3,precio:310000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg/1280px-Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg/1280px-Aerial_Foz_de_Igua%C3%A7u_26_Nov_2005.jpg',resumen:'Las Cataratas del Iguazú desde ambos lados, con hotel a minutos del parque nacional.',itinerario:[['Día 1','Llegada y tarde libre.'],['Día 2','Circuito Garganta del Diablo y Paseo Inferior.'],['Día 3','Lado brasileño de las cataratas.'],['Día 4','Regreso.']]},
+  {id:'cun',code:'CUN',type:'paquete',destino:'Cancún',pais:'México',dias:7,noches:6,precio:980000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Cancun_Strand_Luftbild_%2822143397586%29.jpg/1280px-Cancun_Strand_Luftbild_%2822143397586%29.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Cancun_Strand_Luftbild_%2822143397586%29.jpg/1280px-Cancun_Strand_Luftbild_%2822143397586%29.jpg',resumen:'Todo incluido frente al Caribe mexicano, con excursión a Chichén Itzá.',itinerario:[['Día 1','Llegada, check-in all inclusive.'],['Día 2-3','Día de playa libre.'],['Día 4','Excursión a Chichén Itzá y cenote.'],['Día 5','Isla Mujeres en catamarán.'],['Día 6','Día libre / spa opcional.'],['Día 7','Regreso.']]},
+  {id:'gig',code:'GIG',type:'paquete',destino:'Río de Janeiro',pais:'Brasil',dias:5,noches:4,precio:640000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Cidade_Maravilhosa.jpg/1280px-Cidade_Maravilhosa.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Cidade_Maravilhosa.jpg/1280px-Cidade_Maravilhosa.jpg',resumen:'Copacabana, Pan de Azúcar y Cristo Redentor en un mismo viaje.',itinerario:[['Día 1','Llegada, tarde en Copacabana.'],['Día 2','Cristo Redentor y Santa Teresa.'],['Día 3','Pan de Azúcar y Botafogo.'],['Día 4','Día libre en la playa.'],['Día 5','Regreso.']]},
+  {id:'cdg',code:'CDG',type:'paquete',destino:'París',pais:'Francia',dias:8,noches:7,precio:1650000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques%2C_Paris_ao%C3%BBt_2014_%282%29.jpg/1280px-La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques%2C_Paris_ao%C3%BBt_2014_%282%29.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques%2C_Paris_ao%C3%BBt_2014_%282%29.jpg/1280px-La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques%2C_Paris_ao%C3%BBt_2014_%282%29.jpg',resumen:'Torre Eiffel, Louvre y una escapada a Versalles. Hotel boutique en el centro.',itinerario:[['Día 1-2','Llegada y recorrido por Montmartre y Torre Eiffel.'],['Día 3','Museo del Louvre.'],['Día 4','Excursión a Versalles.'],['Día 5-6','Barrio Latino y Notre Dame, tiempo libre.'],['Día 7','Crucero por el Sena.'],['Día 8','Regreso.']]},
+  {id:'bkk',code:'BKK',type:'paquete',destino:'Bangkok & Phuket',pais:'Tailandia',dias:10,noches:9,precio:1420000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/4Y1A1159_Bangkok_%2833536795515%29.jpg/1280px-4Y1A1159_Bangkok_%2833536795515%29.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/4Y1A1159_Bangkok_%2833536795515%29.jpg/1280px-4Y1A1159_Bangkok_%2833536795515%29.jpg',resumen:'Templos, mercados flotantes y playas de arena blanca en un mismo itinerario.',itinerario:[['Día 1-4','Bangkok: templos, mercados y Gran Palacio.'],['Día 5','Vuelo interno a Phuket.'],['Día 6-9','Playas, islas Phi Phi y tiempo libre.'],['Día 10','Regreso.']]},
+  {id:'mdz',code:'MDZ',type:'paquete',destino:'Mendoza',pais:'Argentina',dias:4,noches:3,precio:350000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Mendoza_Vineyard.jpg/1280px-Mendoza_Vineyard.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Mendoza_Vineyard.jpg/1280px-Mendoza_Vineyard.jpg',resumen:'Tierra del sol y del buen vino. Recorrido por bodegas y aventura en la Cordillera de los Andes.',itinerario:[['Día 1','Llegada y city tour.'],['Día 2','Bodegas de Luján de Cuyo con degustación.'],['Día 3','Cerro de la Gloria y rafting.'],['Día 4','Regreso.']]},
+  {id:'ush',code:'USH',type:'paquete',destino:'Ushuaia',pais:'Argentina',dias:5,noches:4,precio:480000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/El_d%C3%ADa_de_la_nevada%2C_en_Ushuaia.jpg/1280px-El_d%C3%ADa_de_la_nevada%2C_en_Ushuaia.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/El_d%C3%ADa_de_la_nevada%2C_en_Ushuaia.jpg/1280px-El_d%C3%ADa_de_la_nevada%2C_en_Ushuaia.jpg',resumen:'La ciudad del fin del mundo. Canal Beagle, Tierra del Fuego y paisajes australes.',itinerario:[['Día 1','Llegada y check-in.'],['Día 2','Parque Nacional Tierra del Fuego.'],['Día 3','Navegación por el Canal Beagle.'],['Día 4','Laguna Esmeralda.'],['Día 5','Regreso.']]},
+  {id:'cuz',code:'CUZ',type:'paquete',destino:'Cusco',pais:'Perú',dias:6,noches:5,precio:720000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Vista_Calle_Suecia.jpg/1280px-Vista_Calle_Suecia.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Vista_Calle_Suecia.jpg/1280px-Vista_Calle_Suecia.jpg',resumen:'Capital del Imperio Inca. Valle Sagrado, Machu Picchu y la magia de los Andes peruanos.',itinerario:[['Día 1','Llegada y aclimatación.'],['Día 2','City tour: Sacsayhuamán.'],['Día 3','Valle Sagrado: Pisac y Ollantaytambo.'],['Día 4','Machu Picchu en tren.'],['Día 5','Mercado de San Pedro.'],['Día 6','Regreso.']]},
+  {id:'ctg',code:'CTG',type:'paquete',destino:'Cartagena',pais:'Colombia',dias:5,noches:4,precio:680000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/City_walls_of_Cartagena_01.jpg/1280px-City_walls_of_Cartagena_01.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/City_walls_of_Cartagena_01.jpg/1280px-City_walls_of_Cartagena_01.jpg',resumen:'Ciudad amurallada a orillas del Caribe. Historia, color y playas paradisíacas.',itinerario:[['Día 1','Llegada y check-in.'],['Día 2','Ciudad amurallada y Castillo San Felipe.'],['Día 3','Islas del Rosario.'],['Día 4','Getsemaní y arte callejero.'],['Día 5','Regreso.']]},
+  {id:'mad',code:'MAD',type:'paquete',destino:'Madrid',pais:'España',dias:8,noches:7,precio:1550000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Madrid_-_Sky_Bar_360%C2%BA_%28Hotel_Riu_Plaza_Espa%C3%B1a%29%2C_vistas_19.jpg/1280px-Madrid_-_Sky_Bar_360%C2%BA_%28Hotel_Riu_Plaza_Espa%C3%B1a%29%2C_vistas_19.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Madrid_-_Sky_Bar_360%C2%BA_%28Hotel_Riu_Plaza_Espa%C3%B1a%29%2C_vistas_19.jpg/1280px-Madrid_-_Sky_Bar_360%C2%BA_%28Hotel_Riu_Plaza_Espa%C3%B1a%29%2C_vistas_19.jpg',resumen:'Capital de España. Museo del Prado, tapas, flamenco y excursión a Toledo.',itinerario:[['Día 1','Llegada.'],['Día 2','Palacio Real y Plaza Mayor.'],['Día 3','Museo del Prado y Retiro.'],['Día 4','Excursión a Toledo.'],['Día 5','Tapas y flamenco.'],['Día 6','Santiago Bernabéu.'],['Día 7','Excursión a Segovia.'],['Día 8','Regreso.']]},
+  {id:'mia',code:'MIA',type:'vuelo',destino:'Miami',pais:'EE.UU.',dias:7,noches:0,precio:890000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Miami_Beach_R02.jpg/1280px-Miami_Beach_R02.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Miami_Beach_R02.jpg/1280px-Miami_Beach_R02.jpg',resumen:'Vuelo directo Buenos Aires - Miami.',info:'Vuelo directo · 8h de duración',origen:'Buenos Aires',itinerario:[['Día 1','Vuelo EZE → MIA. 8h.'],['Día 2-6','Días libres en Miami.'],['Día 7','Vuelo MIA → EZE.']]},
+  {id:'jfk',code:'JFK',type:'vuelo',destino:'Nueva York',pais:'EE.UU.',dias:8,noches:0,precio:950000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Front_view_of_Statue_of_Liberty_%28cropped%29.jpg/1280px-Front_view_of_Statue_of_Liberty_%28cropped%29.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Front_view_of_Statue_of_Liberty_%28cropped%29.jpg/1280px-Front_view_of_Statue_of_Liberty_%28cropped%29.jpg',resumen:'Vuelo directo Buenos Aires - Nueva York.',info:'Vuelo directo · 10h de duración',origen:'Buenos Aires',itinerario:[['Día 1','Vuelo EZE → JFK. 10h.'],['Día 2-7','Días libres en NY.'],['Día 8','Vuelo JFK → EZE.']]},
+  {id:'fco',code:'FCO',type:'vuelo',destino:'Roma',pais:'Italia',dias:9,noches:0,precio:1200000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg',resumen:'Vuelo directo Buenos Aires - Roma.',info:'Vuelo directo · 12h de duración',origen:'Buenos Aires',itinerario:[['Día 1','Vuelo EZE → FCO. 12h.'],['Día 2-8','Días libres en Roma.'],['Día 9','Vuelo FCO → EZE.']]},
+  {id:'gru',code:'GRU',type:'vuelo',destino:'San Pablo',pais:'Brasil',dias:5,noches:0,precio:380000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Marginal_Pinheiros_e_Jockey_Club.jpg/1280px-Marginal_Pinheiros_e_Jockey_Club.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Marginal_Pinheiros_e_Jockey_Club.jpg/1280px-Marginal_Pinheiros_e_Jockey_Club.jpg',resumen:'Vuelo directo Buenos Aires - San Pablo.',info:'Vuelo directo · 3h de duración',origen:'Buenos Aires',itinerario:[['Día 1','Vuelo EZE → GRU. 3h.'],['Día 2-4','Días libres en SP.'],['Día 5','Vuelo GRU → EZE.']]},
+  {id:'lla',code:'LLA',type:'hotel',destino:'Llao Llao Resort',pais:'Argentina',dias:1,noches:3,precio:540000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Hotel_Llao_Llao%2C_Bariloche.jpg/1280px-Hotel_Llao_Llao%2C_Bariloche.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Hotel_Llao_Llao%2C_Bariloche.jpg/1280px-Hotel_Llao_Llao%2C_Bariloche.jpg',resumen:'Hotel 5 estrellas en la península de Llao Llao con vistas al lago Nahuel Huapi.',info:'Por habitación · 3 noches',itinerario:[['Check-in','Llegada al resort.'],['Día 2','Spa, golf y naturaleza.'],['Día 3','Gastronomía y vistas.'],['Check-out','Fin de la estadía.']]},
+  {id:'hba',code:'HBA',type:'hotel',destino:'Hilton Buenos Aires',pais:'Argentina',dias:1,noches:3,precio:285000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Obelisco_de_Buenos_Aires_at_sunset.jpg/1280px-Obelisco_de_Buenos_Aires_at_sunset.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Obelisco_de_Buenos_Aires_at_sunset.jpg/1280px-Obelisco_de_Buenos_Aires_at_sunset.jpg',resumen:'Hotel 4 estrellas en Puerto Madero con vistas al río y a la ciudad.',info:'Por habitación · 3 noches',itinerario:[['Check-in','Llegada al Hilton.'],['Día 2','Puerto Madero y centro.'],['Día 3','Compras en Palermo.'],['Check-out','Fin de la estadía.']]},
+  {id:'fpm',code:'FPM',type:'hotel',destino:'Faena Puerto Madero',pais:'Argentina',dias:1,noches:2,precio:440000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Buenos_Aires_-_Casino_de_Puerto_Madero.jpg/1280px-Buenos_Aires_-_Casino_de_Puerto_Madero.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Buenos_Aires_-_Casino_de_Puerto_Madero.jpg/1280px-Buenos_Aires_-_Casino_de_Puerto_Madero.jpg',resumen:'Hotel 5 estrellas de lujo en Puerto Madero. Diseño vanguardista y experiencias únicas.',info:'Por habitación · 2 noches',itinerario:[['Check-in','Llegada al Faena.'],['Día 2','Spa, pileta y cena.'],['Check-out','Fin de la estadía.']]},
+  {id:'ibc',code:'IBC',type:'hotel',destino:'Iberostar Cancún',pais:'México',dias:1,noches:5,precio:800000,img:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Cancun_Strand_Luftbild_%2822143397586%29.jpg/1280px-Cancun_Strand_Luftbild_%2822143397586%29.jpg',heroImg:'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Cancun_Strand_Luftbild_%2822143397586%29.jpg/1280px-Cancun_Strand_Luftbild_%2822143397586%29.jpg',resumen:'Resort todo incluido frente al Caribe. Arena blanca, piscinas y entretenimiento.',info:'Por habitación · 5 noches',itinerario:[['Check-in','Llegada al resort.'],['Día 2','Playa y actividades.'],['Día 3','Zona arqueológica El Rey.'],['Día 4','Spa y relajación.'],['Día 5','Piscina y shows.'],['Check-out','Fin de la estadía.']]}
+];
+
+// Add ratings to packages
+const ratings = {brc:4.9,igu:4.7,cun:4.8,gig:4.5,cdg:4.8,bkk:4.6,mdz:4.7,ush:4.4,cuz:4.9,ctg:4.3,mad:4.6,mia:3.8,jfk:3.5,fco:4.2,gru:3.0,lla:4.9,hba:4.0,fpm:4.7,ibc:4.5};
+packages.forEach(p => p.rating = ratings[p.id]);
+
+const reviewsData = {
+  brc:[
+    {author:'Lucía M.',stars:5,date:'Feb 2026',text:'Increíble. El hotel frente al lago es espectacular y la atención impecable. Volvería sin dudar.'},
+    {author:'Gastón P.',stars:4,date:'Ene 2026',text:'Muy lindo todo. El Cerro Campanario es imperdible. Solo algunas excursiones salen tarde.'},
+    {author:'Romina D.',stars:3,date:'Dic 2025',text:'Bonito pero esperaba más. La organización de los horarios podría mejorar bastante.'}
+  ],
+  igu:[
+    {author:'Martín S.',stars:5,date:'Mar 2026',text:'Las cataratas son imponentes. El paseo en lancha hasta la Garganta del Diablo es alucinante.'},
+    {author:'Florencia R.',stars:4,date:'Feb 2026',text:'Muy recomendable. El lado brasileño tiene una vista panorámica increíble.'}
+  ],
+  cun:[
+    {author:'Carolina L.',stars:5,date:'Ene 2026',text:'Paraíso total. El resort todo incluido es un sueño, Chichén Itzá una maravilla mundial.'},
+    {author:'Diego M.',stars:4,date:'Dic 2025',text:'Excelente viaje. La playa de Isla Mujeres es hermosa. El único pero es el calor extremo.'},
+    {author:'Sofía A.',stars:3,date:'Nov 2025',text:'Bonito pero caro para lo que ofrece. Las excursiones extra tienen costos elevados.'}
+  ],
+  gig:[
+    {author:'Pedro N.',stars:5,date:'Feb 2026',text:'Río es una ciudad increíble. El Cristo Redentor y el Pan de Azúcar son imperdibles.'},
+    {author:'Ana B.',stars:3,date:'Ene 2026',text:'Ciudad hermosa pero peligrosa. Tuvimos que tener cuidado en varias zonas. El hotel muy bueno.'}
+  ],
+  cdg:[
+    {author:'Laura G.',stars:5,date:'Mar 2026',text:'París siempre es una buena idea. El itinerario está muy bien armado, sin tiempos muertos.'},
+    {author:'Federico T.',stars:4,date:'Feb 2026',text:'Muy buen viaje. Versalles es mágico. El hotel boutique es pequeño pero acogedor.'}
+  ],
+  bkk:[
+    {author:'Mariano C.',stars:5,date:'Ene 2026',text:'Tailandia superó todas mis expectativas. Los templos, la comida, las playas. Todo perfecto.'},
+    {author:'Julián V.',stars:3,date:'Dic 2025',text:'Lindo pero agotador. Muchas horas de vuelo y cambios de hotel. Phuket espectacular.'}
+  ],
+  mdz:[
+    {author:'Cecilia R.',stars:5,date:'Mar 2026',text:'Mendoza es un placer. Las bodegas son de primer nivel y el rafting una aventura única.'},
+    {author:'Luis F.',stars:4,date:'Feb 2026',text:'Muy buen viaje enológico. La ciudad es tranquila y la gente muy amable.'}
+  ],
+  ush:[
+    {author:'Pablo E.',stars:5,date:'Ene 2026',text:'Ushuaia es mágica. El Canal Beagle y el tren del Fin del Mundo son experiencias únicas.'},
+    {author:'Valeria M.',stars:3,date:'Dic 2025',text:'Hacía mucho frío y algunas excursiones se cancelaron. La ciudad es cara.'}
+  ],
+  cuz:[
+    {author:'Andrea L.',stars:5,date:'Feb 2026',text:'Machu Picchu es de otro planeta. Todo impecable, la guía local muy conocedora.'},
+    {author:'Roberto D.',stars:4,date:'Ene 2026',text:'Increíble viaje. El Valle Sagrado es precioso. El único tema es la altura.'}
+  ],
+  ctg:[
+    {author:'Silvina P.',stars:5,date:'Mar 2026',text:'Cartagena es un sueño colonial. Las playas son divinas, la comida deliciosa.'},
+    {author:'Nicolás G.',stars:3,date:'Feb 2026',text:'Linda ciudad pero muy turística y cara. Las islas del Rosario valen la pena.'}
+  ],
+  mad:[
+    {author:'Elena S.',stars:5,date:'Ene 2026',text:'Madrid me encantó. El Prado, las tapas, Toledo. Todo perfectamente organizado.'},
+    {author:'Hernán Q.',stars:4,date:'Dic 2025',text:'Excelente viaje cultural. El único detalle es que faltó más tiempo libre.'}
+  ],
+  mia:[
+    {author:'Tomás B.',stars:4,date:'Feb 2026',text:'Miami es ideal para compras y playa. El vuelo directo es muy cómodo.'},
+    {author:'Camila N.',stars:3,date:'Ene 2026',text:'Cumplió pero no me pareció la gran cosa. Muy caro todo y el tránsito horrible.'}
+  ],
+  jfk:[
+    {author:'Diego F.',stars:4,date:'Mar 2026',text:'NYC es única. Central Park, Times Square… el vuelo directo se agradece.'},
+    {author:'Lourdes M.',stars:2,date:'Feb 2026',text:'Sobrepasa un poco. Muy caro y agotador. El hotel era chico para el precio.'}
+  ],
+  fco:[
+    {author:'Agustín C.',stars:5,date:'Ene 2026',text:'Roma es un museo al aire libre. La comida, la historia, todo maravilloso.'},
+    {author:'Milagros R.',stars:3,date:'Dic 2025',text:'Hermosa ciudad pero muy caótica. El vuelo largo se hace pesado.'}
+  ],
+  gru:[
+    {author:'Franco L.',stars:3,date:'Feb 2026',text:'San Pablo es enorme y medio complicado. Las compras están bien.'},
+    {author:'Delfina A.',stars:2,date:'Ene 2026',text:'Esperaba más. El tránsito es infernal y la ciudad no es linda. Buena gastronomía.'}
+  ],
+  lla:[
+    {author:'Sergio M.',stars:5,date:'Mar 2026',text:'El Llao Llao es un hotel de otro nivel. Las vistas al lago son postales vivientes.'},
+    {author:'Marina D.',stars:4,date:'Feb 2026',text:'Espectacular resort. El spa es increíble. Los precios del restaurant son altos.'}
+  ],
+  hba:[
+    {author:'Ricardo B.',stars:4,date:'Ene 2026',text:'Hilton excelente ubicación. Las habitaciones cómodas y el desayuno muy completo.'},
+    {author:'Paula T.',stars:3,date:'Dic 2025',text:'Buen hotel pero las instalaciones se sienten un poco viejas. Buena atención.'}
+  ],
+  fpm:[
+    {author:'Ignacio V.',stars:5,date:'Feb 2026',text:'Faena es una experiencia única. El diseño, la pileta, el restaurante. Todo de lujo.'},
+    {author:'Gimena H.',stars:4,date:'Ene 2026',text:'Hotel hermoso y muy cuidado. Un poco caro para lo que ofrece la zona.'}
+  ],
+  ibc:[
+    {author:'Ariel S.',stars:5,date:'Mar 2026',text:'El Iberostar es un paraíso. La playa privada, las piletas, el buffet interminable.'},
+    {author:'Gabriela P.',stars:4,date:'Feb 2026',text:'Muy buen resort. Ideal para familias. Las actividades nocturnas son divertidas.'}
+  ]
+};
+
+let cart = []; // {id, qty}
+let selectedPkgId = null;
+let selectedPayment = null;
+let currency = 'ARS';
+const usdRate = 1200;
+let buyerName = '';
+let commentStarValue = 0;
+
+/* ---------------- Comentarios: solo clientes que compraron ---------------- */
+const LS_PURCHASES = 'volta_purchases';
+const LS_COMMENTS = 'volta_user_comments';
+
+function getPurchases(){
+  try{ return JSON.parse(localStorage.getItem(LS_PURCHASES)) || []; }
+  catch(e){ return []; }
+}
+function isVerifiedBuyer(){ return getPurchases().length > 0; }
+function getComments(){
+  try{ return JSON.parse(localStorage.getItem(LS_COMMENTS)) || {}; }
+  catch(e){ return {}; }
+}
+function saveComments(c){ localStorage.setItem(LS_COMMENTS, JSON.stringify(c)); }
+function reviewCount(id){
+  return (reviewsData[id] ? reviewsData[id].length : 0) + ((getComments()[id] || []).length);
+}
+function allReviews(id){
+  const user = (getComments()[id] || []).map(r => Object.assign({}, r, {user:true}));
+  return user.concat(reviewsData[id] || []);
+}
+function commentFormHTML(p){
+  if(isVerifiedBuyer()){
+    return `
+      <div class="comment-form">
+        <h4>Dejá tu comentario</h4>
+        <div class="stars-input">
+          ${[1,2,3,4,5].map(n => `<button type="button" class="star-btn" data-v="${n}" onclick="setCommentStars(${n})">★</button>`).join('')}
+        </div>
+        <textarea id="commentText" placeholder="Contanos cómo fue tu viaje con Volta…"></textarea>
+        <div class="comment-actions">
+          <span class="comment-hint">✓ Viajero verificado</span>
+          <button class="btn-primary" style="width:auto; padding:11px 22px;" onclick="submitComment('${p.id}')">Publicar comentario</button>
+        </div>
+      </div>`;
+  }
+  return `
+    <div class="comment-locked">
+      <p style="margin:0;"><b>🔒 Comentarios solo para clientes</b></p>
+      <p style="margin:0;">Para dejar tu opinión tenés que haber comprado un paquete o servicio con Volta. Hacé tu reserva y volvé a comentar.</p>
+      <a class="btn-outline" href="#paquetes" onclick="closeAll()">Ver paquetes y hoteles</a>
+    </div>`;
+}
+function setCommentStars(n){
+  commentStarValue = n;
+  document.querySelectorAll('.star-btn').forEach(b => b.classList.toggle('on', parseInt(b.dataset.v) <= n));
+}
+function submitComment(id){
+  const textEl = document.getElementById('commentText');
+  const text = textEl ? textEl.value.trim() : '';
+  if(!text){ showToast('✏️ Escribí tu experiencia antes de publicar'); return; }
+  if(!commentStarValue){ showToast('⭐ Elegí una calificación de 1 a 5'); return; }
+  const comments = getComments();
+  (comments[id] = comments[id] || []).push({
+    author: buyerName || 'Viajero verificado',
+    stars: commentStarValue,
+    date: new Date().toLocaleDateString('es-AR', {month:'short', year:'numeric'}),
+    text
+  });
+  saveComments(comments);
+  commentStarValue = 0;
+  openDetail(id);
+  showToast('✅ Comentario publicado. ¡Gracias, viajero!');
+}
+
+/* ---------------- Render ---------------- */
+function money(n){
+  if(currency==='USD'){
+    const usd = Math.round(n / usdRate);
+    return 'USD ' + usd.toLocaleString('en-US');
+  }
+  return '$' + n.toLocaleString('es-AR');
+}
+
+let selectedType = 'todos';
+
+function populateFilters(){
+  const chipWrap = document.getElementById('filterChips');
+  const types = [
+    {val:'todos', lbl:'Todos'},
+    {val:'paquete', lbl:'🏖 Paquetes'},
+    {val:'vuelo', lbl:'✈ Vuelos'},
+    {val:'hotel', lbl:'🏨 Hoteles'}
+  ];
+  chipWrap.innerHTML = '';
+  types.forEach(t=>{
+    const c = document.createElement('button');
+    c.className='chip' + (t.val==='todos'?' active':'');
+    c.textContent=t.lbl;
+    c.onclick=()=>{selectedType=t.val; document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active')); c.classList.add('active'); applyFilters();};
+    chipWrap.appendChild(c);
+  });
+}
+
+function updatePriceLabel(){
+  const v = parseInt(document.getElementById('priceSlider').value);
+  document.getElementById('priceLabel').textContent = money(v);
+}
+
+function applyFilters(){
+  const text = (document.getElementById('searchText').value||'').toLowerCase().trim();
+  const maxPrice = parseInt(document.getElementById('priceSlider').value);
+  const sort = document.getElementById('sortBy').value;
+
+  let filtered = packages.filter(p=>{
+    const matchType = selectedType==='todos' || p.type===selectedType;
+    const matchPrice = p.precio <= maxPrice;
+    const matchText = !text || p.destino.toLowerCase().includes(text) || p.pais.toLowerCase().includes(text) || p.resumen.toLowerCase().includes(text) || (p.code||'').toLowerCase().includes(text);
+    return matchType && matchPrice && matchText;
+  });
+
+  if(sort==='precio-asc') filtered.sort((a,b)=>a.precio-b.precio);
+  else if(sort==='precio-desc') filtered.sort((a,b)=>b.precio-a.precio);
+  else if(sort==='duracion-asc') filtered.sort((a,b)=>a.dias-b.dias);
+  else if(sort==='duracion-desc') filtered.sort((a,b)=>b.dias-a.dias);
+  else if(sort==='alpha') filtered.sort((a,b)=>a.destino.localeCompare(b.destino));
+
+  renderGrid(filtered);
+}
+
+function typeBadge(type){
+  if(type==='paquete') return '<span class="type-badge tb-paquete">🏖 Paquete</span>';
+  if(type==='vuelo') return '<span class="type-badge tb-vuelo">✈ Vuelo</span>';
+  if(type==='hotel') return '<span class="type-badge tb-hotel">🏨 Hotel</span>';
+  return '';
+}
+
+function renderGrid(list){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  if(list.length===0){
+    grid.innerHTML = '<p style="grid-column:1/-1; text-align:center; color:var(--muted);">No encontramos viajes con esos filtros.</p>';
+    return;
+  }
+  list.forEach(p=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    const meta = p.type==='vuelo' ? `${p.pais} · ${p.info||''}` : `${p.pais} · ${p.dias}D / ${p.noches}N`;
+    const priceLabel = p.type==='hotel' ? 'Por habitación' : (p.type==='vuelo' ? 'Por persona, vuelo directo' : 'Desde, por persona');
+    const fullStars = Math.floor(p.rating || 0);
+    const emptyStars = 5 - fullStars;
+    card.innerHTML = `
+      <div class="card-img">
+        <img src="${p.img}" alt="${p.destino}, ${p.pais}" loading="lazy">
+        <div class="stamp"><span class="code">${p.code}</span><span class="dot">••</span></div>
+      </div>
+      <div class="card-body">
+        <h3>${p.destino}</h3>
+        <div class="card-meta"><span>${typeBadge(p.type)}</span><span>${meta}</span></div>
+        <div class="stars-row">
+          <span class="stars">${'★'.repeat(fullStars)}${'☆'.repeat(emptyStars)}</span>
+          <span class="rating-num">${p.rating.toFixed(1)}</span>
+          <span class="rating-count">(${reviewCount(p.id)} opiniones)</span>
+        </div>
+        <p class="card-desc">${p.resumen}</p>
+        <div class="card-footer">
+          <div class="price-tag">
+            <span class="from">${priceLabel}</span>
+            <span class="amount">${money(p.precio)}</span>
+          </div>
+          <button class="btn-outline" onclick="openDetail('${p.id}')">Ver más</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* ---------------- Detail Modal ---------------- */
+function openDetail(id){
+  selectedPkgId = id;
+  const p = packages.find(x=>x.id===id);
+  const modal = document.getElementById('detailModal');
+  const meta = p.type==='vuelo' ? `✈ ${p.dias} días | ${p.info||''}` : `✈ ${p.dias} días / ${p.noches} noches`;
+  const descDetail = p.type==='vuelo' ? `${p.resumen} Incluye vuelos directos.` : (p.type==='hotel' ? `${p.resumen} ${p.info||''}.` : `${p.resumen} Incluye alojamiento, traslados y excursiones detalladas en el itinerario.`);
+  modal.innerHTML = `
+    <button class="modal-close" onclick="closeAll()" aria-label="Cerrar">✕</button>
+    <div class="detail-hero"><img src="${p.heroImg}" alt="${p.destino}"></div>
+    <div class="detail-body">
+      <h2>${p.destino}, ${p.pais}</h2>
+      <div class="detail-meta">
+        <span>${typeBadge(p.type)}</span>
+        <span>${meta}</span>
+        <span>🏷 Código ${p.code}</span>
+      </div>
+      <p class="detail-desc">${descDetail}</p>
+      <ul class="itinerary">
+        ${p.itinerario.map(it=>`<li><b>${it[0]}</b>${it[1]}</li>`).join('')}
+      </ul>
+      <div class="reviews-section">
+        <h4>⭐ Opiniones de viajeros ${p.rating.toFixed(1)} · ${allReviews(p.id).length} reseñas</h4>
+        ${allReviews(p.id).length ? allReviews(p.id).map(r => `
+          <div class="review-item">
+            <div class="r-header">
+              <span class="r-author">${r.author}${r.user ? '<span class="verified-badge">✓ Verificado</span>' : ''}</span>
+              <span class="r-date">${r.date}</span>
+            </div>
+            <div class="r-stars">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div>
+            <div class="r-text">"${r.text}"</div>
+          </div>
+        `).join('') : '<p style="color:var(--muted);font-size:0.82rem;">Todavía no hay reseñas para este destino.</p>'}
+        ${commentFormHTML(p)}
+      </div>
+      <div class="detail-purchase">
+        <div class="pax-selector">
+          <label for="detailPax">Pasajeros / hab.</label>
+          <div class="qty-row">
+            <button class="qty-btn" onclick="changeDetailPax(-1)">−</button>
+            <span id="detailPax" class="mono">1</span>
+            <button class="qty-btn" onclick="changeDetailPax(1)">+</button>
+          </div>
+        </div>
+        <div class="price-tag">
+          <span class="from">Total estimado</span>
+          <span class="amount" id="detailTotal">${money(p.precio)}</span>
+        </div>
+        <button class="btn-primary" style="width:auto; padding:14px 26px;" onclick="addToCart('${p.id}')">Agregar al carrito</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('detailOverlay').classList.add('open');
+}
+
+function changeDetailPax(delta){
+  const el = document.getElementById('detailPax');
+  let v = parseInt(el.textContent) + delta;
+  if(v < 1) v = 1;
+  el.textContent = v;
+  const p = packages.find(x=>x.id===selectedPkgId);
+  document.getElementById('detailTotal').textContent = money(p.precio * v);
+}
+
+function addToCart(id){
+  const pax = parseInt(document.getElementById('detailPax').textContent);
+  const p = packages.find(x=>x.id===id);
+  const existing = cart.find(c=>c.id===id);
+  if(existing){ existing.qty += pax; }
+  else { cart.push({id, qty:pax}); }
+  renderCart();
+  closeAll();
+  showToast('✅ ' + p.destino + ' agregado al carrito');
+}
+
+/* ---------------- Cart ---------------- */
+function renderCart(){
+  const body = document.getElementById('cartBody');
+  const foot = document.getElementById('cartFoot');
+  const countEl = document.getElementById('cartCount');
+  const totalItems = cart.reduce((s,c)=>s+c.qty,0);
+  countEl.textContent = totalItems;
+
+  if(cart.length===0){
+    body.innerHTML = '<p class="empty-cart">Tu carrito está vacío.<br>Elegí un paquete para empezar a armar tu viaje.</p>';
+    foot.style.display='none';
+    return;
+  }
+
+  body.innerHTML = '';
+  let total = 0;
+  cart.forEach(c=>{
+    const p = packages.find(x=>x.id===c.id);
+    const subtotal = p.precio * c.qty;
+    total += subtotal;
+    const item = document.createElement('div');
+    item.className = 'cart-item';
+    item.innerHTML = `
+      <img src="${p.img}" alt="${p.destino}">
+      <div class="ci-info">
+        <span class="name">${p.destino}</span>
+        <span class="sub">${p.code} · ${money(p.precio)} c/u</span>
+        <div class="qty-row">
+          <button class="qty-btn" onclick="changeCartQty('${c.id}',-1)">−</button>
+          <span class="mono">${c.qty}</span>
+          <button class="qty-btn" onclick="changeCartQty('${c.id}',1)">+</button>
+        </div>
+        <button class="remove-link" onclick="removeFromCart('${c.id}')">Quitar</button>
+      </div>
+      <div class="ci-price">${money(subtotal)}</div>
+    `;
+    body.appendChild(item);
+  });
+
+  foot.style.display='block';
+  document.getElementById('cartTotal').textContent = money(total);
+}
+
+function changeCartQty(id, delta){
+  const item = cart.find(c=>c.id===id);
+  item.qty += delta;
+  if(item.qty <= 0){ removeFromCart(id); return; }
+  renderCart();
+}
+
+function removeFromCart(id){
+  cart = cart.filter(c=>c.id!==id);
+  renderCart();
+}
+
+function toggleCart(open){
+  document.getElementById('drawer').classList.toggle('open', open);
+  document.getElementById('overlay').classList.toggle('open', open);
+}
+
+function closeAll(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('detailOverlay').classList.remove('open');
+  document.getElementById('checkoutOverlay').classList.remove('open');
+}
+
+/* ---------------- Utility functions ---------------- */
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className='toast show';
+  clearTimeout(t._timer); t._timer = setTimeout(()=>t.className='toast', 2500);
+}
+
+function toggleSettings(){
+  document.getElementById('settingsDrop').classList.toggle('open');
+}
+document.addEventListener('click', function(e){
+  const wrap = document.querySelector('.settings-wrap');
+  if(wrap && !wrap.contains(e.target)) document.getElementById('settingsDrop')?.classList.remove('open');
+});
+
+function toggleDarkMode(){
+  document.body.classList.toggle('dark-mode');
+  const on = document.body.classList.contains('dark-mode');
+  document.getElementById('darkSwitch').className = 'toggle-switch' + (on ? ' on' : '');
+}
+
+function changeCurrency(){
+  currency = document.getElementById('currencySel').value;
+  applyFilters();
+  renderCart();
+}
+
+/* ---------------- Testimonials ---------------- */
+const testimonials = [
+  {name:'Lucía M.', avatar:'LM', dest:'Bariloche', text:'Todo impecable. El hotel frente al lago era tal cual lo soñaba. Volvería mil veces.', stars:5},
+  {name:'Facundo R.', avatar:'FR', dest:'Cancún', text:'Las excursiones estuvieron perfectamente organizadas. Chichén Itzá fue increíble.', stars:5},
+  {name:'Camila T.', avatar:'CT', dest:'París', text:'El itinerario estaba muy bien pensado. Ideal para quienes viajan por primera vez a Europa.', stars:4},
+  {name:'Santiago P.', avatar:'SP', dest:'Río de Janeiro', text:'Todo salió sobre ruedas. La atención fue excelente y los traslados puntuales.', stars:5},
+  {name:'Valentina G.', avatar:'VG', dest:'Mendoza', text:'Las bodegas que eligieron fueron espectaculares. Un viaje que combina vino, montaña y relax.', stars:5},
+  {name:'Tomás H.', avatar:'TH', dest:'Cusco', text:'Machu Picchu superó todas mis expectativas. La guía que nos asignaron era súper conocedora.', stars:4}
+];
+
+function renderTestimonials(){
+  const grid = document.getElementById('testGrid');
+  if(!grid) return;
+  grid.innerHTML = testimonials.map(t => `
+    <div class="test-card">
+      <div class="stars">${'★'.repeat(t.stars)}${'☆'.repeat(5-t.stars)}</div>
+      <blockquote>"${t.text}"</blockquote>
+      <div class="test-author">
+        <div class="test-avatar">${t.avatar}</div>
+        <div><div class="test-name">${t.name}</div><div class="test-dest">${t.dest}</div></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ---------------- Discount codes ---------------- */
+const discountCodes = {
+  VIAJERO10: {pct:10, desc:'10% de descuento'},
+  SELLO20: {pct:20, desc:'20% de descuento'},
+  PROMO15: {pct:15, desc:'15% de descuento'},
+  BIENVENIDOS: {pct:5, desc:'5% de bienvenida'}
+};
+let appliedDiscount = null;
+
+function applyDiscount(){
+  const input = document.getElementById('discInput');
+  const msg = document.getElementById('discMsg');
+  const code = input.value.trim().toUpperCase();
+  if(discountCodes[code]){
+    appliedDiscount = discountCodes[code];
+    msg.className='discount-msg ok';
+    msg.textContent = '✅ Código aplicado: ' + appliedDiscount.desc;
+    updatePaymentSummary();
+  } else {
+    appliedDiscount = null;
+    msg.className='discount-msg err';
+    msg.textContent = '❌ Código inválido. Probá VIAJERO10, SELLO20 o PROMO15.';
+    updatePaymentSummary();
+  }
+}
+
+function cartTotalValue(){
+  let base = cart.reduce((s,c)=>{
+    const p = packages.find(x=>x.id===c.id);
+    return s + p.precio * c.qty;
+  },0);
+  if(appliedDiscount) base = Math.round(base * (1 - appliedDiscount.pct/100));
+  return base;
+}
+
+function cartBaseValue(){
+  return cart.reduce((s,c)=>{
+    const p = packages.find(x=>x.id===c.id);
+    return s + p.precio * c.qty;
+  },0);
+}
+
+function updatePaymentSummary(){
+  const el = document.getElementById('paySummary');
+  if(!el) return;
+  const base = cartBaseValue();
+  const total = cartTotalValue();
+  if(appliedDiscount){
+    el.innerHTML = `<span>Subtotal</span><span>${money(base)}</span><br><span style="color:var(--emerald);font-size:0.78rem;">Descuento -${appliedDiscount.pct}%</span><span style="color:var(--emerald);font-size:0.78rem;">-${money(base-total)}</span><br><strong>Total</strong><strong>${money(total)}</strong>`;
+  } else {
+    el.innerHTML = `<strong>Total a pagar</strong><strong>${money(total)}</strong>`;
+  }
+}
+
+/* ---------------- Cuotas (Tarjeta) ---------------- */
+function getCuotas(){
+  const sel = document.getElementById('cuotasSelect');
+  if(!sel) return 1;
+  return parseInt(sel.value);
+}
+
+function cuotaInfo(){
+  const base = cartTotalValue();
+  const cuotas = getCuotas();
+  const interes = cuotas > 1 ? (cuotas === 3 ? 8 : cuotas === 6 ? 18 : 35) : 0;
+  const totalCuotas = Math.round(base * (1 + interes/100));
+  const valCuota = Math.round(totalCuotas / cuotas);
+  return {cuotas, interes, totalCuotas, valCuota};
+}
+
+/* ---------------- Checkout ---------------- */
+function openCheckout(){
+  toggleCart(false);
+  renderCheckoutStep1();
+  document.getElementById('checkoutOverlay').classList.add('open');
+}
+
+function renderCheckoutStep1(){
+  const modal = document.getElementById('checkoutModal');
+  let cartHtml = '';
+  cart.forEach(c=>{
+    const p = packages.find(x=>x.id===c.id);
+    cartHtml += `<div class="cs-item"><span class="cs-name">${p.destino}</span><span class="cs-qty">×${c.qty}</span><span class="cs-price">${money(p.precio*c.qty)}</span></div>`;
+  });
+  modal.innerHTML = `
+    <button class="modal-close" onclick="closeAll()" aria-label="Cerrar">✕</button>
+    <div class="checkout-steps">
+      <div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div>
+    </div>
+    <div class="co-body">
+      <h2>Datos del pasajero titular</h2>
+      <div class="co-summary"><span>${cart.reduce((s,c)=>s+c.qty,0)} pasajero(s) · ${cart.length} producto(s)</span><span>${money(cartTotalValue())}</span></div>
+      <div class="cart-summary">${cartHtml}</div>
+      <div class="form-row">
+        <div class="form-group"><label>Nombre</label><input id="coNombre" type="text" placeholder="Martín"></div>
+        <div class="form-group"><label>Apellido</label><input id="coApellido" type="text" placeholder="Gómez"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>DNI</label><input id="coDni" type="text" placeholder="30123456"></div>
+        <div class="form-group"><label>Teléfono</label><input id="coTel" type="text" placeholder="11 5555 5555"></div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group"><label>Email</label><input id="coEmail" type="email" placeholder="vos@email.com"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="closeAll()">Cancelar</button>
+        <button class="btn-primary" onclick="goToPayment()">Continuar →</button>
+      </div>
+    </div>
+  `;
+}
+
+function goToPayment(){
+  const nombre = document.getElementById('coNombre').value.trim();
+  const apellido = document.getElementById('coApellido').value.trim();
+  const email = document.getElementById('coEmail').value.trim();
+  if(!nombre || !email){
+    alert('Completá al menos nombre y email para continuar.');
+    return;
+  }
+  buyerName = (nombre + ' ' + apellido).trim();
+  renderCheckoutStep2();
+}
+
+function renderCheckoutStep2(){
+  selectedPayment = null;
+  appliedDiscount = null;
+  const modal = document.getElementById('checkoutModal');
+  let cartHtml = '';
+  cart.forEach(c=>{
+    const p = packages.find(x=>x.id===c.id);
+    cartHtml += `<div class="cs-item"><span class="cs-name">${p.destino}</span><span class="cs-qty">×${c.qty}</span><span class="cs-price">${money(p.precio*c.qty)}</span></div>`;
+  });
+  modal.innerHTML = `
+    <button class="modal-close" onclick="closeAll()" aria-label="Cerrar">✕</button>
+    <div class="checkout-steps">
+      <div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot"></div>
+    </div>
+    <div class="co-body">
+      <h2>Elegí cómo pagar</h2>
+      <div class="co-summary" id="paySummary"><span>Total a pagar</span><span>${money(cartTotalValue())}</span></div>
+      <div class="cart-summary">${cartHtml}</div>
+      <div class="discount-row">
+        <input type="text" id="discInput" placeholder="Código de descuento" onkeydown="if(event.key==='Enter') applyDiscount()">
+        <button onclick="applyDiscount()">Aplicar</button>
+      </div>
+      <div class="discount-msg" id="discMsg"></div>
+      <div class="pay-methods">
+        <label class="pay-option" id="opt-mp">
+          <input type="radio" name="pm" onclick="selectPayment('mp')">
+          <div class="pm-icon pm-mp">MP</div>
+          <div><div class="pm-name">Mercado Pago</div><div class="pm-desc">QR, dinero en cuenta o tarjetas asociadas</div></div>
+        </label>
+        <label class="pay-option" id="opt-dni">
+          <input type="radio" name="pm" onclick="selectPayment('dni')">
+          <div class="pm-icon pm-dni">DNI</div>
+          <div><div class="pm-name">Cuenta DNI</div><div class="pm-desc">Débito directo desde tu Cuenta DNI</div></div>
+        </label>
+        <label class="pay-option" id="opt-card">
+          <input type="radio" name="pm" onclick="selectPayment('card')">
+          <div class="pm-icon pm-card">💳</div>
+          <div><div class="pm-name">Tarjeta de crédito o débito</div><div class="pm-desc">Visa, Mastercard, Amex</div></div>
+        </label>
+      </div>
+      <div id="cardFieldsWrap"></div>
+      <div class="demo-note">⚠️ <span>Esto es una simulación de pago para un proyecto escolar. No se realiza ningún cobro real ni se procesan datos financieros verdaderos.</span></div>
+      <div class="btn-row">
+        <button class="btn-secondary" onclick="renderCheckoutStep1()">← Volver</button>
+        <button class="btn-primary" id="payBtn" disabled onclick="processPayment()">Confirmar pago</button>
+      </div>
+    </div>
+  `;
+}
+
+function selectPayment(method){
+  selectedPayment = method;
+  document.querySelectorAll('.pay-option').forEach(o=>o.classList.remove('selected'));
+  document.getElementById('opt-'+method).classList.add('selected');
+  document.getElementById('payBtn').disabled = false;
+
+  const qrCells = [
+    1,1,1,0,1,1,1,0,0, 1,0,0,1,0,0,1,0,1,
+    1,0,1,0,1,0,1,1,0, 0,1,0,0,0,1,0,0,1,
+    1,0,0,0,1,0,0,1,0, 0,1,1,0,0,0,1,1,1,
+    0,0,0,0,1,0,0,1,0, 1,0,0,1,0,1,0,0,1,
+    1,1,1,0,0,1,0,1,1
+  ];
+  const qrHtml = qrCells.map(c => `<div${c?' class="on"':''}></div>`).join('');
+
+  const wrap = document.getElementById('cardFieldsWrap');
+  if(method==='card'){
+    const cinfo = cuotaInfo();
+    wrap.innerHTML = `
+      <div class="card-fields">
+        <div class="form-row full">
+          <div class="form-group"><label>Número de tarjeta</label><input type="text" placeholder="4507 1234 5678 9010" maxlength="19"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Vencimiento</label><input type="text" placeholder="MM/AA" maxlength="5"></div>
+          <div class="form-group"><label>CVV</label><input type="text" placeholder="123" maxlength="4"></div>
+        </div>
+        <div class="cuotas-selector">
+          <label style="font-size:0.75rem;font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;color:var(--emerald);margin-bottom:6px;display:block;">Cuotas sin interés</label>
+          <select id="cuotasSelect" onchange="updateCuotasInfo()">
+            <option value="1">1 cuota · ${money(cartTotalValue())}</option>
+            <option value="3">3 cuotas · ${money(cinfo.totalCuotas)} (${cinfo.interes}% interés)</option>
+            <option value="6">6 cuotas · ${money(cinfo.totalCuotas)} (${cinfo.interes}% interés)</option>
+            <option value="12">12 cuotas · ${money(cinfo.totalCuotas)} (${cinfo.interes}% interés)</option>
+          </select>
+        </div>
+        <div class="cuotas-info" id="cuotasInfo">${cinfo.cuotas > 1 ? `${cinfo.cuotas} cuotas de ${money(cinfo.valCuota)}` : 'Pago en 1 cuota sin interés'}</div>
+      </div>
+    `;
+  } else if(method==='mp'){
+    wrap.innerHTML = `
+      <div class="qr-pay">
+        <div class="label">Escaneá este QR simulado desde la app de Mercado Pago</div>
+        <div class="qr-placeholder">${qrHtml}</div>
+        <p style="font-size:0.78rem; color:var(--muted);">O ingresá tu email de MP para recibir el cobro:</p>
+        <div class="form-row full" style="margin-bottom:0;">
+          <div class="form-group"><label>Email vinculado a MP</label><input type="email" placeholder="usuario@mercadopago.com"></div>
+        </div>
+      </div>
+    `;
+  } else if(method==='dni'){
+    wrap.innerHTML = `
+      <div class="dni-fields">
+        <div class="form-row">
+          <div class="form-group"><label>Número de DNI</label><input type="text" placeholder="30123456" maxlength="8"></div>
+          <div class="form-group"><label>CUIL</label><input type="text" placeholder="20-30123456-0" maxlength="13"></div>
+        </div>
+        <div class="form-row full">
+          <div class="form-group"><label>Teléfono vinculado a Cuenta DNI</label><input type="text" placeholder="11 5555 5555"></div>
+        </div>
+        <div class="dni-note">Vas a recibir un código de verificación simulado por SMS para confirmar el débito.</div>
+      </div>
+    `;
+  } else {
+    wrap.innerHTML = '';
+  }
+}
+
+function updateCuotasInfo(){
+  const cinfo = cuotaInfo();
+  const sel = document.getElementById('cuotasSelect');
+  if(!sel) return;
+  const currentVal = parseInt(sel.value);
+  const newInteres = currentVal > 1 ? (currentVal === 3 ? 8 : currentVal === 6 ? 18 : 35) : 0;
+  const newTotal = Math.round(cartTotalValue() * (1 + newInteres/100));
+  const newValCuota = Math.round(newTotal / currentVal);
+  document.getElementById('cuotasInfo').textContent = currentVal > 1 ? `${currentVal} cuotas de ${money(newValCuota)} (${newInteres}% interés)` : 'Pago en 1 cuota sin interés';
+}
+
+function processPayment(){
+  const msgs = {
+    mp: ['Conectando con Mercado Pago…', 'Validando credenciales y generando cobro simulado.'],
+    dni: ['Verificando con Cuenta DNI…', 'Enviando código de verificación simulado a tu teléfono.'],
+    card: ['Procesando pago con tarjeta…', 'Validando datos y calculando cuotas.']
+  };
+  const [title, desc] = msgs[selectedPayment] || msgs.card;
+  const modal = document.getElementById('checkoutModal');
+  modal.innerHTML = `
+    <div class="checkout-steps">
+      <div class="step-dot active"></div><div class="step-dot active"></div><div class="step-dot active"></div>
+    </div>
+    <div class="processing">
+      <div class="spinner"></div>
+      <h3 style="font-family:'Fraunces',serif; font-size:1.2rem;">${title}</h3>
+      <p style="color:var(--muted); font-size:0.88rem; margin-top:8px;">${desc}</p>
+    </div>
+  `;
+  setTimeout(renderSuccess, 1800);
+}
+
+function renderSuccess(){
+  const code = 'VLT-' + Math.floor(100000 + Math.random()*899999);
+  const purchases = getPurchases();
+  purchases.push({
+    code,
+    name: buyerName || '',
+    date: new Date().toLocaleDateString('es-AR', {month:'short', year:'numeric'}),
+    total: cartTotalValue()
+  });
+  localStorage.setItem(LS_PURCHASES, JSON.stringify(purchases));
+  const modal = document.getElementById('checkoutModal');
+  const pmLabel = {mp:'Mercado Pago', dni:'Cuenta DNI', card:'Tarjeta'}[selectedPayment];
+  const pmDetail = {
+    mp:'Se generó un cobro simulado en tu cuenta de Mercado Pago.',
+    dni:'Se debitó el importe simulado de tu Cuenta DNI.',
+    card:'Se realizó el cargo simulado a tu tarjeta.'
+  };
+  let cuotasHtml = '';
+  let receiptHtml = '';
+  if(selectedPayment==='card'){
+    const cinfo = cuotaInfo();
+    cuotasHtml = `<p style="color:var(--muted); font-size:0.78rem; margin-top:4px;">${cinfo.cuotas > 1 ? `${cinfo.cuotas} cuotas de ${money(cinfo.valCuota)} (${cinfo.interes}% interés).` : '1 cuota sin interés.'}</p>`;
+  }
+  let cartRows = '';
+  let totalCalc = cartBaseValue();
+  cart.forEach(c=>{
+    const p = packages.find(x=>x.id===c.id);
+    cartRows += `<tr><td>${p.destino} ×${c.qty}</td><td>${money(p.precio*c.qty)}</td></tr>`;
+  });
+  receiptHtml = `
+    <div class="receipt" id="receiptContent">
+      <h4>🧾 Comprobante simulado</h4>
+      <table>
+        ${cartRows}
+        ${appliedDiscount ? `<tr class="r-disc"><td class="r-label">Descuento (${appliedDiscount.pct}%)</td><td>-${money(totalCalc - cartTotalValue())}</td></tr>` : ''}
+        <tr class="r-total"><td>Total pagado</td><td>${money(cartTotalValue())}</td></tr>
+        <tr><td class="r-label">Método</td><td>${pmLabel}</td></tr>
+        <tr><td class="r-label">Código</td><td class="mono">${code}</td></tr>
+      </table>
+    </div>
+  `;
+  modal.innerHTML = `
+    <button class="modal-close" onclick="finishCheckout()" aria-label="Cerrar">✕</button>
+    <div class="success">
+      <div class="success-stamp"><span class="s1">APROBADO</span><span class="s2">VOLTA</span></div>
+      <h2>¡Reserva confirmada!</h2>
+      <p style="color:var(--muted); margin-top:10px;">Pagaste con <b>${pmLabel}</b> (simulado).<br>${pmDetail[selectedPayment]}</p>
+      <p style="color:var(--muted); font-size:0.82rem; margin-top:8px;">✓ Tu compra te habilita para dejar comentarios en todos los destinos.</p>
+      ${cuotasHtml}
+      ${receiptHtml}
+      <div class="btn-row" style="max-width:320px; margin:16px auto 0;">
+        <button class="btn-secondary" onclick="imprimirComprobante()">🖨 Imprimir</button>
+        <button class="btn-primary" onclick="finishCheckout()">Listo</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('receiptArea').innerHTML = receiptHtml;
+}
+
+function imprimirComprobante(){
+  const content = document.getElementById('receiptContent');
+  if(content) window.print();
+}
+
+function finishCheckout(){
+  cart = [];
+  appliedDiscount = null;
+  renderCart();
+  closeAll();
+}
+
+/* ---------------- Init ---------------- */
+populateFilters();
+renderGrid(packages);
+renderCart();
+renderTestimonials();
+</script>
+</body>
+</html>

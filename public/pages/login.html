@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <style>
+    /*
+     * ESTILOS DEL LOGIN
+     * Pantalla partida: a la izquierda el
+     * formulario, a la derecha un dibujo
+     * decorativo.
+     */
+    .login-page {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .login-formulario {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      background: var(--blanco);
+    }
+
+    .login-formulario-inner {
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .login-formulario-inner h1 {
+      font-family: var(--fuente-titulo);
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .login-formulario-inner > p {
+      color: var(--grafito-claro);
+      margin-bottom: 32px;
+    }
+
+    .login-formulario-inner .extra {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 14px;
+      color: var(--grafito-claro);
+    }
+
+    .login-formulario-inner .extra a {
+      color: var(--ocre-oscuro);
+      font-weight: 600;
+    }
+
+    /* Lado decorativo con dibujo */
+    .login-dibujo {
+      flex: 1;
+      background: linear-gradient(135deg, var(--grafito), #2a2a2a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .login-dibujo-inner {
+      text-align: center;
+      color: white;
+    }
+
+    .login-dibujo-inner .arte {
+      font-size: 8rem;
+      margin-bottom: 24px;
+      opacity: 0.3;
+    }
+
+    .login-dibujo-inner h2 {
+      font-family: var(--fuente-titulo);
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+    }
+
+    .login-dibujo-inner p {
+      opacity: 0.6;
+      font-size: 15px;
+    }
+
+    @media (max-width: 768px) {
+      .login-page { flex-direction: column-reverse; }
+      .login-dibujo { padding: 40px 20px; }
+      .login-dibujo-inner .arte { font-size: 4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       PÁGINA DE INICIO DE SESIÓN
+       Parte izquierda: formulario.
+       Parte derecha: ilustración decorativa.
+       ========================================== -->
+  <div class="login-page">
+    <!-- Formulario de login -->
+    <div class="login-formulario">
+      <div class="login-formulario-inner">
+        <a href="/" style="font-size:14px;color:var(--grafito-claro);margin-bottom:24px;display:inline-block;">← Volver al inicio</a>
+        <h1>Bienvenido de vuelta</h1>
+        <p>Ingresá tus datos para seguir dibujando.</p>
+
+        <!-- Acá se muestran los mensajes de error -->
+        <div id="login-error" style="display:none;"></div>
+
+        <form id="login-form">
+          <div class="campo">
+            <label for="email">Correo electrónico</label>
+            <input type="email" id="email" placeholder="tu@email.com" required>
+          </div>
+          <div class="campo">
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-ocre" style="width:100%;">Iniciar sesión</button>
+        </form>
+
+        <div class="extra">
+          ¿No tenés cuenta? <a href="/pages/registro.html">Registrate gratis</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lado decorativo con dibujo -->
+    <div class="login-dibujo">
+      <div class="login-dibujo-inner">
+        <div class="arte">✏️</div>
+        <h2>Dibujar es relajarse</h2>
+        <p>Dejá el estrés de lado y conectá con tu creatividad.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       TUTORIAL
+       ========================================== -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">✏️</div>
+      <h2 id="tutorial-titulo">Bienvenido</h2>
+      <p id="tutorial-texto">Texto del tutorial</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    /*
+     * Cuando mandamos el formulario de login,
+     * llamamos a la API para autenticar al usuario.
+     */
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      var email = document.getElementById('email').value;
+      var password = document.getElementById('password').value;
+      var errorDiv = document.getElementById('login-error');
+
+      API.login(email, password).then(function(respuesta) {
+        if (respuesta.ok) {
+          // Si el usuario es admin, va al dashboard de admin
+          if (respuesta.usuario && respuesta.usuario.rol === 'admin') {
+            window.location.href = '/pages/admin/dashboard.html';
+          } else {
+            window.location.href = '/pages/usuario/dashboard.html';
+          }
+        } else {
+          errorDiv.textContent = respuesta.error || 'Error al iniciar sesión';
+          errorDiv.className = 'alerta alerta-error';
+          errorDiv.style.display = 'block';
+        }
+      }).catch(function() {
+        errorDiv.textContent = 'Error de conexión con el servidor';
+        errorDiv.className = 'alerta alerta-error';
+        errorDiv.style.display = 'block';
+      });
+    });
+  </script>
+</body>
+</html>

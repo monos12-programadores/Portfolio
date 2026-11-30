@@ -1,0 +1,180 @@
+﻿/* ============================================
+   LAYOUT Y NAVEGACIÓN
+   Controla la estructura general de la página:
+   el contenedor central, la barra de arriba
+   y el footer de abajo.
+   ============================================ */
+body {
+  background: var(--papel);
+  color: var(--grafito);
+  font-family: var(--fuente-cuerpo);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.contenedor {
+  max-width: var(--contenedor-ancho);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ---- Barra de navegación ---- */
+.nav-principal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  padding: 16px 0;
+  transition: background 0.3s, padding 0.3s;
+}
+
+.nav-principal.pegajosa {
+  background: rgba(250, 247, 240, 0.96);
+  box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+  padding: 10px 0;
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  font-family: var(--fuente-titulo);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--grafito);
+}
+
+.nav-logo span {
+  color: var(--ocre);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.nav-links a {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--grafito-claro);
+  transition: color 0.2s;
+}
+
+.nav-links a:hover {
+  color: var(--ocre-oscuro);
+}
+
+/* ---- Footer ---- */
+.pie-pagina {
+  background: var(--grafito);
+  color: rgba(255,255,255,0.7);
+  padding: 60px 0 30px;
+  margin-top: auto;
+}
+
+.pie-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 40px;
+}
+
+.pie-logo {
+  font-family: var(--fuente-titulo);
+  font-size: 1.3rem;
+  margin-bottom: 12px;
+  color: white;
+}
+
+.pie-logo span {
+  color: var(--ocre);
+}
+
+.pie-grid p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.pie-grid h4 {
+  color: white;
+  font-size: 14px;
+  margin-bottom: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.pie-grid a {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 8px;
+  transition: color 0.2s;
+}
+
+.pie-grid a:hover {
+  color: var(--ocre);
+}
+
+.pie-base {
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top: 24px;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---- Grillas genéricas ---- */
+.grilla {
+  display: grid;
+  gap: 24px;
+}
+
+.grilla-2 { grid-template-columns: repeat(2, 1fr); }
+.grilla-3 { grid-template-columns: repeat(3, 1fr); }
+.grilla-4 { grid-template-columns: repeat(4, 1fr); }
+
+/* ---- Header de páginas internas ---- */
+.page-header {
+  padding: 120px 0 48px;
+  background: linear-gradient(135deg, var(--grafito), #2a2a2a);
+  color: white;
+  text-align: center;
+}
+
+.page-header h1 {
+  font-family: var(--fuente-titulo);
+  font-size: 2.8rem;
+  margin-bottom: 12px;
+}
+
+.page-header p {
+  opacity: 0.7;
+  font-size: 1.1rem;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* ---- Sección genérica ---- */
+.seccion {
+  padding: 60px 0;
+}
+
+.seccion-titulo {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.seccion-titulo h2 {
+  font-family: var(--fuente-titulo);
+  font-size: 2rem;
+  color: var(--grafito);
+}
+
+.seccion-titulo p {
+  color: var(--grafito-claro);
+  margin-top: 8px;
+}

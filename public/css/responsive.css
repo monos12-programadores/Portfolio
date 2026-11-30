@@ -1,0 +1,96 @@
+﻿/* ============================================
+   RESPONSIVE / ADAPTACIÓN A PANTALLAS
+   Ajusta el diseño para que se vea bien
+   en celus, tablets y compus.
+   ============================================ */
+
+/* Tablets y pantallas medianas */
+@media (max-width: 1024px) {
+  .grilla-4 { grid-template-columns: repeat(2, 1fr); }
+  .pie-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Celus grandes / tablets chicas */
+@media (max-width: 768px) {
+  .contenedor { padding: 0 16px; }
+
+  .grilla-2, .grilla-3, .grilla-4 {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-links {
+    gap: 12px;
+  }
+
+  .nav-links a {
+    font-size: 13px;
+  }
+
+  .page-header h1 {
+    font-size: 2rem;
+  }
+
+  .page-header {
+    padding: 100px 0 32px;
+  }
+
+  .seccion-titulo h2 {
+    font-size: 1.5rem;
+  }
+
+  .pie-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .sidebar {
+    width: 60px;
+    overflow: hidden;
+  }
+
+  .sidebar a span {
+    display: none;
+  }
+
+  .sidebar-logo {
+    font-size: 0;
+  }
+
+  .sidebar-logo::after {
+    content: "✏️";
+    font-size: 1.2rem;
+  }
+
+  .main-con-sidebar {
+    margin-left: 60px;
+  }
+
+  .tutorial-modal {
+    padding: 28px 20px 24px;
+  }
+
+  .tutorial-modal h2 {
+    font-size: 1.3rem;
+  }
+}
+
+/* Celus chicos */
+@media (max-width: 480px) {
+  .btn {
+    padding: 10px 20px;
+    font-size: 14px;
+  }
+
+  .btn-grande {
+    padding: 14px 28px;
+    font-size: 15px;
+  }
+
+  .nav-links .btn {
+    display: none;
+  }
+
+  .curso-imagen {
+    height: 140px;
+  }
+}

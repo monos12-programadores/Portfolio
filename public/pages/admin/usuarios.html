@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Usuarios — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">✏️ <span>Admin</span></div>
+    <a href="/pages/admin/dashboard.html">📊 <span>Dashboard</span></a>
+    <a href="/pages/admin/cursos.html">📚 <span>Cursos</span></a>
+    <a href="/pages/admin/usuarios.html" class="activo">👥 <span>Usuarios</span></a>
+    <a href="/pages/admin/membresias.html">💳 <span>Membresías</span></a>
+    <a href="/pages/admin/foro.html">💬 <span>Foro</span></a>
+    <a href="/pages/admin/ingreso.html">📥 <span>Ingresos</span></a>
+    <a href="/pages/login.html" style="margin-top:auto;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">🚪 <span>Cerrar sesión</span></a>
+  </aside>
+
+  <main class="main-con-sidebar">
+    <h1 style="font-family:var(--fuente-titulo);font-size:1.8rem;margin-bottom:24px;">Gestión de Usuarios</h1>
+
+    <div id="mensaje" style="display:none;"></div>
+
+    <div class="tarjeta">
+      <table class="tabla">
+        <thead>
+          <tr><th>ID</th><th>Nombre</th><th>Email</th><th>Rol</th><th>Fecha</th><th>Acciones</th></tr>
+        </thead>
+        <tbody id="tabla-usuarios">
+          <tr><td colspan="6" style="text-align:center;color:var(--grafito-claro);">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- TUTORIAL -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">👥</div>
+      <h2 id="tutorial-titulo">Usuarios</h2>
+      <p id="tutorial-texto">Acá ves todos los usuarios registrados y podés gestionar sus roles.</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    function cargarUsuarios() {
+      API.obtenerUsuarios().then(function(usuarios) {
+        var tbody = document.getElementById('tabla-usuarios');
+        if (!usuarios || usuarios.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--grafito-claro);">Sin usuarios</td></tr>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < usuarios.length; i++) {
+          var u = usuarios[i];
+          html += '<tr>';
+          html += '<td>' + u.id + '</td>';
+          html += '<td><strong>' + (u.nombre || '—') + '</strong></td>';
+          html += '<td>' + (u.email || '—') + '</td>';
+          html += '<td><span class="badge ' + (u.rol === 'admin' ? 'badge-ocre' : 'badge-verde') + '">' + (u.rol || 'usuario') + '</span></td>';
+          html += '<td>' + (u.fecha_creacion ? new Date(u.fecha_creacion).toLocaleDateString() : '—') + '</td>';
+          html += '<td>';
+          if (u.rol !== 'admin') {
+            html += '<button class="btn btn-ocre btn-chico" onclick="hacerAdmin(' + u.id + ')">Hacer admin</button>';
+          } else {
+            html += '<span style="color:var(--grafito-claro);font-size:13px;">—</span>';
+          }
+          html += '</td></tr>';
+        }
+        tbody.innerHTML = html;
+      });
+    }
+
+    function hacerAdmin(id) {
+      if (!confirm('¿Darle permisos de administrador a este usuario?')) return;
+      API.actualizarRol(id, 'admin').then(function(resp) {
+        if (resp.ok) {
+          cargarUsuarios();
+        }
+      });
+    }
+
+    cargarUsuarios();
+  </script>
+</body>
+</html>

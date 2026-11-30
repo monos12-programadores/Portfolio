@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendario — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <style>
+    /*
+     * CALENDARIO DE ESTUDIO
+     * Un calendario simple para organizar
+     * las sesiones de dibujo.
+     */
+    .calendario-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .calendario-header {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--grafito-claro);
+      padding: 8px 0;
+    }
+
+    .calendario-dia {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radio);
+      background: var(--blanco);
+      box-shadow: var(--sombra);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .calendario-dia.activo {
+      background: var(--ocre-claro);
+      color: var(--ocre-oscuro);
+    }
+
+    .calendario-dia .punto {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ocre);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="barra-usuario" style="background:var(--grafito);color:white;padding:12px 0;">
+    <div class="contenedor" style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:14px;">✏️ <strong style="color:var(--ocre);" id="nombre-usuario">Usuario</strong></div>
+      <div style="display:flex;gap:20px;">
+        <a href="/pages/usuario/dashboard.html" style="font-size:14px;color:rgba(255,255,255,0.6);">Panel</a>
+        <a href="/pages/usuario/mis-cursos.html" style="font-size:14px;color:rgba(255,255,255,0.6);">Mis cursos</a>
+        <a href="/pages/usuario/calendario.html" style="font-size:14px;color:white;">Calendario</a>
+        <a href="/pages/login.html" style="font-size:14px;color:var(--ocre);">Cerrar sesión</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="page-header" style="padding:60px 0 40px;">
+    <div class="contenedor">
+      <h1>Calendario de estudio</h1>
+      <p>Organizá tus sesiones de dibujo.</p>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor">
+      <div class="tarjeta" style="max-width:600px;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+          <h3 style="font-family:var(--fuente-titulo);" id="mes-actual">Mes</h3>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-borde btn-chico" onclick="cambiarMes(-1)">←</button>
+            <button class="btn btn-borde btn-chico" onclick="cambiarMes(1)">→</button>
+          </div>
+        </div>
+        <div class="calendario-grid" id="calendario-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <div class="pie-base">&copy; 2026 DibujoAcademia.</div>
+    </div>
+  </footer>
+
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">📅</div>
+      <h2 id="tutorial-titulo">Calendario</h2>
+      <p id="tutorial-texto">Organizá tu plan de estudio semanal y seguí tu progreso.</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script>
+    /*
+     * CALENDARIO
+     * Muestra un calendario del mes actual
+     * con los días marcados para estudiar.
+     */
+    var fechaActual = new Date();
+    var mesActual = fechaActual.getMonth();
+    var anioActual = fechaActual.getFullYear();
+    var meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+    var diasSemana = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+
+    function renderizarCalendario(mes, anio) {
+      document.getElementById('mes-actual').textContent = meses[mes] + ' ' + anio;
+
+      var primerDia = new Date(anio, mes, 1).getDay();
+      var diasEnMes = new Date(anio, mes + 1, 0).getDate();
+      var hoy = new Date();
+
+      var html = '';
+      for (var i = 0; i < 7; i++) {
+        html += '<div class="calendario-header">' + diasSemana[i] + '</div>';
+      }
+
+      for (var i = 0; i < primerDia; i++) {
+        html += '<div></div>';
+      }
+
+      for (var dia = 1; dia <= diasEnMes; dia++) {
+        var esHoy = (dia === hoy.getDate() && mes === hoy.getMonth() && anio === hoy.getFullYear());
+        html += '<div class="calendario-dia' + (esHoy ? ' activo' : '') + '">' + dia;
+        // Marcar algunos días al azar como "días de estudio" para que se vea mejor
+        if (dia % 3 === 0 && esHoy) {
+          html += '<div class="punto"></div>';
+        }
+        html += '</div>';
+      }
+
+      document.getElementById('calendario-grid').innerHTML = html;
+    }
+
+    function cambiarMes(delta) {
+      mesActual += delta;
+      if (mesActual > 11) { mesActual = 0; anioActual++; }
+      if (mesActual < 0) { mesActual = 11; anioActual--; }
+      renderizarCalendario(mesActual, anioActual);
+    }
+
+    renderizarCalendario(mesActual, anioActual);
+  </script>
+</body>
+</html>

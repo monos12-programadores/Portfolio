@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DibujoAcademia — Cursos de dibujo online</title>
+  <!-- Todos los estilos de la página -->
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <style>
+    /*
+     * ESTILOS DE LA PÁGINA PRINCIPAL
+     * El hero, las galerías de dibujos y las secciones
+     * especiales de la landing page.
+     */
+    .hero {
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #3a3a3a 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Rayas sutiles de fondo que parecen un cuaderno */
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(255,255,255,0.02) 2px,
+        rgba(255,255,255,0.02) 4px
+      );
+    }
+
+    .hero-contenido {
+      position: relative;
+      z-index: 1;
+      max-width: 640px;
+      color: white;
+    }
+
+    .hero-contenido h1 {
+      font-family: var(--fuente-titulo);
+      font-size: 3.5rem;
+      line-height: 1.15;
+      margin-bottom: 20px;
+    }
+
+    .hero-contenido h1 em {
+      color: var(--ocre);
+      font-style: normal;
+    }
+
+    .hero-contenido p {
+      font-size: 1.1rem;
+      opacity: 0.8;
+      line-height: 1.7;
+      margin-bottom: 32px;
+      max-width: 500px;
+    }
+
+    .hero-acciones {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .hero-stat { text-align: center; }
+
+    .hero-stat .num {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--ocre);
+    }
+
+    .hero-stat .label {
+      font-size: 13px;
+      opacity: 0.5;
+      margin-top: 2px;
+    }
+
+    /* Ilustración decorativa al costado del hero */
+    .hero-dibujo {
+      position: absolute;
+      right: 5%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 380px;
+      height: 380px;
+      opacity: 0.15;
+    }
+
+    .hero-dibujo svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Galería de dibujos de ejemplo (como si fueran trabajos de alumnos) */
+    .galeria-dibujos {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .galeria-item {
+      border-radius: var(--radio);
+      overflow: hidden;
+      background: var(--blanco);
+      box-shadow: var(--sombra);
+      transition: transform 0.3s;
+      cursor: pointer;
+    }
+
+    .galeria-item:hover {
+      transform: scale(1.05);
+    }
+
+    .galeria-item .dibujo {
+      width: 100%;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      background: var(--papel-oscuro);
+    }
+
+    .galeria-item .leyenda {
+      padding: 12px;
+      font-size: 12px;
+      color: var(--grafito-claro);
+      text-align: center;
+    }
+
+    /* Sección de información extra */
+    .info-extra {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 40px;
+    }
+
+    .info-card {
+      text-align: center;
+      padding: 32px 20px;
+      background: var(--blanco);
+      border-radius: var(--radio-grande);
+      box-shadow: var(--sombra);
+    }
+
+    .info-card .icono {
+      font-size: 2.5rem;
+      margin-bottom: 16px;
+    }
+
+    .info-card h3 {
+      font-family: var(--fuente-titulo);
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .info-card p {
+      font-size: 14px;
+      color: var(--grafito-claro);
+      line-height: 1.6;
+    }
+
+    /* Llamada a la acción final */
+    .cta {
+      background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+      color: white;
+      text-align: center;
+      padding: 80px 0;
+    }
+
+    .cta h2 {
+      font-family: var(--fuente-titulo);
+      font-size: 2.5rem;
+      margin-bottom: 16px;
+    }
+
+    .cta p {
+      opacity: 0.7;
+      margin-bottom: 32px;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    @media (max-width: 768px) {
+      .hero-contenido h1 { font-size: 2.2rem; }
+      .hero-stats { gap: 24px; flex-wrap: wrap; }
+      .hero-stat .num { font-size: 1.5rem; }
+      .galeria-dibujos { grid-template-columns: repeat(2, 1fr); }
+      .info-extra { grid-template-columns: 1fr; }
+      .hero-dibujo { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       BARRA DE NAVEGACIÓN
+       Aparece transparente y se vuelve sólida
+       cuando scrolleás para abajo.
+       ========================================== -->
+  <nav class="nav-principal" id="nav-principal">
+    <div class="contenedor nav-inner">
+      <a href="/" class="nav-logo">✏️ Dibujo<span>Academia</span></a>
+      <div class="nav-links">
+        <a href="/pages/cursos.html">Cursos</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="/pages/manual.html">Manual</a>
+        <a href="/pages/login.html">Ingresar</a>
+        <a href="/pages/registro.html" class="btn btn-ocre btn-chico">Empezá a dibujar</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==========================================
+       HERO PRINCIPAL
+       La primera impresión que se lleva el
+       visitante. Titulo, botones y stats.
+       ========================================== -->
+  <section class="hero">
+    <div class="contenedor hero-contenido">
+      <h1>El dibujo es <em>cuestión de práctica</em></h1>
+      <p>Lecciones de dibujo online creadas por artistas argentinos. Aprendé línea, proporción, sombra y composición desde cero, a tu ritmo y desde cualquier lugar.</p>
+      <div class="hero-acciones">
+        <a href="/pages/registro.html" class="btn btn-ocre btn-grande">Empezar ahora</a>
+        <a href="/pages/cursos.html" class="btn btn-blanco-borde btn-grande">Ver cursos</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">15+</div><div class="label">Cursos</div></div>
+        <div class="hero-stat"><div class="num">200+</div><div class="label">Alumnos</div></div>
+        <div class="hero-stat"><div class="num">8</div><div class="label">Profesores</div></div>
+      </div>
+    </div>
+
+    <!-- Dibujo decorativo al costado -->
+    <div class="hero-dibujo">
+      <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M30 170 Q60 60 100 100 Q140 140 170 30" stroke="#d4a853" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+        <path d="M50 170 Q80 80 100 100 Q120 120 150 50" stroke="#d4a853" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.5"/>
+        <circle cx="170" cy="30" r="5" fill="#d4a853" opacity="0.6"/>
+        <circle cx="30" cy="170" r="5" fill="#d4a853" opacity="0.6"/>
+        <path d="M100 140 L100 170 M85 155 L115 155" stroke="#d4a853" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+        <path d="M20 20 L40 20 M30 10 L30 30 M50 50 L70 50 M60 40 L60 60" stroke="#d4a853" stroke-width="1.5" stroke-linecap="round" opacity="0.3"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       GALERÍA DE DIBUJOS
+       Muestra trabajos hechos por alumnos
+       para inspirar a los nuevos visitantes.
+       ========================================== -->
+  <section class="seccion">
+    <div class="contenedor">
+      <div class="seccion-titulo">
+        <h2>Trabajos de nuestra comunidad</h2>
+        <p>Mirá lo que logran los alumnos con práctica y dedicación.</p>
+      </div>
+      <div class="galeria-dibujos">
+        <div class="galeria-item">
+          <div class="dibujo">🖼️</div>
+          <div class="leyenda">Retrato a lápiz — Lucía M.</div>
+        </div>
+        <div class="galeria-item">
+          <div class="dibujo">🌿</div>
+          <div class="leyenda">Naturaleza muerta — Gastón P.</div>
+        </div>
+        <div class="galeria-item">
+          <div class="dibujo">🧑‍🎨</div>
+          <div class="leyenda">Figura humana — Camila R.</div>
+        </div>
+        <div class="galeria-item">
+          <div class="dibujo">🐾</div>
+          <div class="leyenda">Ilustración animal — Franco D.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CÓMO FUNCIONA
+       Explicación rápida en 3 pasos de cómo
+       usar la plataforma.
+       ========================================== -->
+  <section class="seccion" id="como-funciona" style="background:var(--blanco);">
+    <div class="contenedor">
+      <div class="seccion-titulo">
+        <div class="badge badge-ocre">Cómo funciona</div>
+        <h2>Tres pasos para arrancar</h2>
+        <p>Sin vueltas, en minutos estás dibujando.</p>
+      </div>
+      <div class="info-extra">
+        <div class="info-card">
+          <div class="icono">📚</div>
+          <h3>Elegí tu curso</h3>
+          <p>Desde lápiz y papel hasta digital. Filtralos por nivel y encontrá el que va con vos.</p>
+        </div>
+        <div class="info-card">
+          <div class="icono">📝</div>
+          <h3>Inscribite</h3>
+          <p>Pagá con el método que prefieras: MP, débito, crédito, Cuenta DNI y más.</p>
+        </div>
+        <div class="info-card">
+          <div class="icono">🎨</div>
+          <h3>Dibujá y certificá</h3>
+          <p>Seguí las clases, practicá con los ejercicios y obtené tu certificado al finalizar.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CURSOS DESTACADOS
+       Se cargan desde la API automáticamente.
+       Si no hay cursos, se muestra un mensaje.
+       ========================================== -->
+  <section class="seccion">
+    <div class="contenedor">
+      <div class="seccion-titulo">
+        <div class="badge badge-ocre">Catálogo</div>
+        <h2>Cursos destacados</h2>
+        <p>Los más elegidos por nuestra comunidad.</p>
+      </div>
+      <div class="grilla grilla-3" id="cursos-destacados">
+        <div class="spinner"></div>
+      </div>
+      <div style="text-align:center;margin-top:32px;">
+        <a href="/pages/cursos.html" class="btn btn-borde">Ver todos los cursos →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       LLAMADA A LA ACCIÓN
+       Invita al usuario a registrarse.
+       ========================================== -->
+  <section class="cta">
+    <div class="contenedor">
+      <h2>Dale, animate a dibujar</h2>
+      <p>No importa si arrancás de cero o ya dibujás. Acá encontrás el curso que necesitás para mejorar.</p>
+      <a href="/pages/registro.html" class="btn btn-ocre btn-grande">Crear cuenta gratis</a>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       FOOTER
+       Links rápidos, contacto y copyright.
+       ========================================== -->
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <div class="pie-grid">
+        <div>
+          <div class="pie-logo">✏️ Dibujo<span>Academia</span></div>
+          <p>La plataforma de cursos de dibujo online más copada de Latinoamérica. Aprendé con los mejores, desde donde quieras.</p>
+        </div>
+        <div>
+          <h4>Cursos</h4>
+          <a href="/pages/cursos.html">Dibujo a Lápiz</a>
+          <a href="/pages/cursos.html">Ilustración Digital</a>
+          <a href="/pages/cursos.html">Figura Humana</a>
+          <a href="/pages/cursos.html">Tinta y Acuarela</a>
+        </div>
+        <div>
+          <h4>Plataforma</h4>
+          <a href="/pages/login.html">Iniciar sesión</a>
+          <a href="/pages/registro.html">Crear cuenta</a>
+          <a href="/pages/manual.html">Manual de uso</a>
+        </div>
+        <div>
+          <h4>Contacto</h4>
+          <p><a href="mailto:cuentadetrabajotecnica5@gmail.com">cuentadetrabajotecnica5@gmail.com</a></p>
+          <p><a href="https://wa.me/5491124689857">+54 9 11 2468-9857</a></p>
+          <p><a href="https://www.instagram.com/m0ust4ch3pa1nt3r" target="_blank" rel="noopener">@m0ust4ch3pa1nt3r</a></p>
+          <p>Buenos Aires, Argentina</p>
+        </div>
+      </div>
+      <div class="pie-base">&copy; 2026 DibujoAcademia. Todos los derechos reservados.</div>
+    </div>
+  </footer>
+
+  <!-- ==========================================
+       TUTORIAL INTERACTIVO
+       Aparece la primera vez que entrás.
+       ========================================== -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">✏️</div>
+      <h2 id="tutorial-titulo">Bienvenido</h2>
+      <p id="tutorial-texto">Texto del tutorial</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SCRIPTS
+       Carga la lógica del tutorial y de la API.
+       ========================================== -->
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    // Cuando scrolleamos, la barra de navegación se vuelve sólida
+    window.addEventListener('scroll', function() {
+      var nav = document.getElementById('nav-principal');
+      if (window.scrollY > 50) {
+        nav.classList.add('pegajosa');
+      } else {
+        nav.classList.remove('pegajosa');
+      }
+    });
+
+    /*
+     * Carga los cursos desde el servidor y los muestra
+     * en la grilla de cursos destacados.
+     */
+    API.listarCursos().then(function(lista) {
+      var contenedor = document.getElementById('cursos-destacados');
+      if (!contenedor) return;
+      if (!lista || lista.length === 0) {
+        contenedor.innerHTML = '<p style="text-align:center;color:var(--grafito-claro);padding:40px;">No hay cursos disponibles todavía.</p>';
+        return;
+      }
+
+      // Distintas imágenes de muestra para cada curso
+      var dibujos = ['✏️', '🎨', '🖌️', '🖼️', '✍️', '🎯'];
+
+      var html = '';
+      for (var i = 0; i < Math.min(lista.length, 6); i++) {
+        var c = lista[i];
+        var dibujo = dibujos[i % dibujos.length];
+        html += '<a href="/pages/curso-detalle.html?id=' + c.id + '" class="curso-tarjeta" style="display:block;color:var(--grafito);">';
+        html += '<div class="curso-imagen" style="background:linear-gradient(135deg,var(--papel-oscuro),var(--papel));font-size:4rem;">' + dibujo + '</div>';
+        html += '<div class="curso-cuerpo">';
+        html += '<div class="curso-categoria">' + (c.categoria || 'Dibujo') + '</div>';
+        html += '<div class="curso-titulo">' + c.titulo + '</div>';
+        html += '<div class="curso-profesor">Por ' + (c.profesor_nombre || 'Docente DibujoAcademia') + '</div>';
+        html += '<div class="curso-footer">';
+        html += '<span class="curso-precio">' + (c.precio > 0 ? '$' + Number(c.precio).toLocaleString('es-AR') : 'Gratis') + '</span>';
+        html += '<span class="btn btn-ocre btn-chico">Ver más</span>';
+        html += '</div></div></a>';
+      }
+      contenedor.innerHTML = html;
+    }).catch(function() {
+      var contenedor = document.getElementById('cursos-destacados');
+      if (contenedor) {
+        contenedor.innerHTML = '<p style="text-align:center;color:var(--grafito-claro);padding:40px;">No se pudieron cargar los cursos.</p>';
+      }
+    });
+  </script>
+</body>
+</html>

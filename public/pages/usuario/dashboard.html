@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi cuenta — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <style>
+    /* Barra superior del usuario */
+    .barra-usuario {
+      background: var(--grafito);
+      color: white;
+      padding: 12px 0;
+    }
+
+    .barra-usuario-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .barra-usuario .saludo {
+      font-size: 14px;
+    }
+
+    .barra-usuario .saludo strong {
+      color: var(--ocre);
+    }
+
+    .barra-usuario-nav {
+      display: flex;
+      gap: 20px;
+    }
+
+    .barra-usuario-nav a {
+      font-size: 14px;
+      color: rgba(255,255,255,0.6);
+      transition: color 0.2s;
+    }
+
+    .barra-usuario-nav a:hover {
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       BARRA SUPERIOR DEL USUARIO
+       Aparece cuando el usuario ya inició
+       sesión, con acceso rápido a todo.
+       ========================================== -->
+  <div class="barra-usuario">
+    <div class="contenedor barra-usuario-inner">
+      <div class="saludo">✏️ Hola, <strong id="nombre-usuario">Usuario</strong></div>
+      <div class="barra-usuario-nav">
+        <a href="/pages/usuario/dashboard.html">Panel</a>
+        <a href="/pages/usuario/mis-cursos.html">Mis cursos</a>
+        <a href="/pages/usuario/calendario.html">Calendario</a>
+        <a href="/pages/usuario/pagos.html">Pagos</a>
+        <a href="/pages/usuario/certificados.html">Certificados</a>
+        <a href="/pages/cursos.html">Cursos</a>
+        <a href="/pages/login.html" style="color:var(--ocre);">Cerrar sesión</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <section class="page-header" style="padding:60px 0 40px;">
+    <div class="contenedor">
+      <h1>Mi Panel</h1>
+      <p>Bienvenido a tu espacio de aprendizaje.</p>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       ESTADÍSTICAS DEL USUARIO
+       ========================================== -->
+  <section class="seccion">
+    <div class="contenedor">
+      <div class="grilla grilla-3" style="margin-bottom:40px;">
+        <div class="stat-card">
+          <div class="icono">📚</div>
+          <div class="numero" id="mis-cursos-count">—</div>
+          <div class="etiqueta">Cursos inscriptos</div>
+        </div>
+        <div class="stat-card">
+          <div class="icono">✅</div>
+          <div class="numero" id="mis-completados">—</div>
+          <div class="etiqueta">Cursos completados</div>
+        </div>
+        <div class="stat-card">
+          <div class="icono">📜</div>
+          <div class="numero" id="mis-certificados">—</div>
+          <div class="etiqueta">Certificados obtenidos</div>
+        </div>
+      </div>
+
+      <!-- Próximas clases / actividad reciente -->
+      <div class="tarjeta">
+        <h3 style="font-family:var(--fuente-titulo);margin-bottom:16px;">Tus cursos en progreso</h3>
+        <div id="progreso-cursos">
+          <p style="color:var(--grafito-claro);font-size:14px;">Cargando tus cursos...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <div class="pie-grid">
+        <div>
+          <div class="pie-logo">✏️ Dibujo<span>Academia</span></div>
+          <p>La plataforma de cursos de dibujo online más copada de Latinoamérica.</p>
+        </div>
+        <div>
+          <h4>Links</h4>
+          <a href="/pages/cursos.html">Catálogo</a>
+          <a href="/pages/manual.html">Manual</a>
+        </div>
+        <div>
+          <h4>Contacto</h4>
+          <p><a href="mailto:cuentadetrabajotecnica5@gmail.com">cuentadetrabajotecnica5@gmail.com</a></p>
+          <p><a href="https://wa.me/5491124689857">+54 9 11 2468-9857</a></p>
+          <p><a href="https://www.instagram.com/m0ust4ch3pa1nt3r" target="_blank" rel="noopener">@m0ust4ch3pa1nt3r</a></p>
+        </div>
+      </div>
+      <div class="pie-base">&copy; 2026 DibujoAcademia. Todos los derechos reservados.</div>
+    </div>
+  </footer>
+
+  <!-- TUTORIAL -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">✏️</div>
+      <h2 id="tutorial-titulo">Tu panel de usuario</h2>
+      <p id="tutorial-texto">Acá ves tu progreso, cursos inscriptos y certificados.</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    /*
+     * Cuando entra al panel, cargamos sus datos
+     * desde el servidor.
+     */
+    var usuario = API.obtenerSesion();
+
+    if (usuario && usuario.nombre) {
+      document.getElementById('nombre-usuario').textContent = usuario.nombre;
+    }
+
+    API.obtenerMisCursos().then(function(cursos) {
+      document.getElementById('mis-cursos-count').textContent = cursos ? cursos.length : '0';
+      var completados = cursos ? cursos.filter(function(c) { return c.completado; }).length : 0;
+      document.getElementById('mis-completados').textContent = completados;
+
+      var contenedor = document.getElementById('progreso-cursos');
+      if (!cursos || cursos.length === 0) {
+        contenedor.innerHTML = '<p style="color:var(--grafito-claro);font-size:14px;">No estás inscripto en ningún curso todavía. <a href="/pages/cursos.html" style="color:var(--ocre-oscuro);font-weight:600;">Explorar cursos →</a></p>';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < Math.min(cursos.length, 5); i++) {
+        var c = cursos[i];
+        html += '<div style="display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--borde-claro);">';
+        html += '<div style="font-size:2rem;">✏️</div>';
+        html += '<div style="flex:1;">';
+        html += '<strong>' + (c.titulo || 'Curso') + '</strong>';
+        html += '<div style="font-size:13px;color:var(--grafito-claro);">' + (c.progreso || 0) + '% completado</div>';
+        html += '</div>';
+        html += '<a href="/pages/usuario/mis-cursos.html" class="btn btn-ocre btn-chico">Continuar</a>';
+        html += '</div>';
+      }
+      contenedor.innerHTML = html;
+    });
+
+    API.obtenerCertificados().then(function(certs) {
+      document.getElementById('mis-certificados').textContent = certs ? certs.length : '0';
+    });
+  </script>
+</body>
+</html>

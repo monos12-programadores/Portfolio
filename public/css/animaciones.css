@@ -1,0 +1,71 @@
+﻿/* ========================================
+   ANIMACIONES - Transiciones y keyframes
+   ======================================== */
+
+@keyframes aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes entrar-derecha {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes brillar {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes esqueleto {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Placeholder de carga */
+.esqueleto {
+  background: linear-gradient(
+    90deg,
+    var(--borde-claro) 25%,
+    var(--papel) 50%,
+    var(--borde-claro) 75%
+  );
+  background-size: 200% 100%;
+  animation: esqueleto 1.5s infinite;
+  border-radius: var(--radio-chico);
+}
+
+/* Scrollbar personalizada */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--papel);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--gris-claro);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gris);
+}

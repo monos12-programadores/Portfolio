@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear cuenta — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <style>
+    /* Misma estructura que login pero con más campos */
+    .registro-page {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .registro-formulario {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      background: var(--blanco);
+    }
+
+    .registro-formulario-inner {
+      max-width: 440px;
+      width: 100%;
+    }
+
+    .registro-formulario-inner h1 {
+      font-family: var(--fuente-titulo);
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .registro-formulario-inner > p {
+      color: var(--grafito-claro);
+      margin-bottom: 32px;
+    }
+
+    .registro-formulario-inner .extra {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 14px;
+      color: var(--grafito-claro);
+    }
+
+    .registro-formulario-inner .extra a {
+      color: var(--ocre-oscuro);
+      font-weight: 600;
+    }
+
+    .registro-dibujo {
+      flex: 1;
+      background: linear-gradient(135deg, #2a2a2a, var(--grafito));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .registro-dibujo-inner {
+      text-align: center;
+      color: white;
+    }
+
+    .registro-dibujo-inner .arte {
+      font-size: 8rem;
+      margin-bottom: 24px;
+      opacity: 0.3;
+    }
+
+    .registro-dibujo-inner h2 {
+      font-family: var(--fuente-titulo);
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+    }
+
+    .registro-dibujo-inner p {
+      opacity: 0.6;
+      font-size: 15px;
+    }
+
+    @media (max-width: 768px) {
+      .registro-page { flex-direction: column-reverse; }
+      .registro-dibujo { padding: 40px 20px; }
+      .registro-dibujo-inner .arte { font-size: 4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="registro-page">
+    <!-- Formulario de registro -->
+    <div class="registro-formulario">
+      <div class="registro-formulario-inner">
+        <a href="/" style="font-size:14px;color:var(--grafito-claro);margin-bottom:24px;display:inline-block;">← Volver al inicio</a>
+        <h1>Crear tu cuenta</h1>
+        <p>Completá estos datos para arrancar a dibujar.</p>
+
+        <div id="registro-error" style="display:none;"></div>
+
+        <form id="registro-form">
+          <div class="campo">
+            <label for="nombre">Nombre completo</label>
+            <input type="text" id="nombre" placeholder="Ej: Lucía Martínez" required>
+          </div>
+          <div class="campo">
+            <label for="email">Correo electrónico</label>
+            <input type="email" id="email" placeholder="tu@email.com" required>
+          </div>
+          <div class="campo">
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" placeholder="Mínimo 6 caracteres" required minlength="6">
+          </div>
+          <div class="campo">
+            <label for="password2">Repetir contraseña</label>
+            <input type="password" id="password2" placeholder="Repetí la contraseña" required>
+          </div>
+          <button type="submit" class="btn btn-ocre" style="width:100%;">Crear cuenta</button>
+        </form>
+
+        <div class="extra">
+          ¿Ya tenés cuenta? <a href="/pages/login.html">Iniciar sesión</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lado decorativo -->
+    <div class="registro-dibujo">
+      <div class="registro-dibujo-inner">
+        <div class="arte">🎨</div>
+        <h2>Tu viaje artístico empieza acá</h2>
+        <p>Cientos de alumnos ya están aprendiendo. Sumate vos también.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TUTORIAL -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">✏️</div>
+      <h2 id="tutorial-titulo">Bienvenido</h2>
+      <p id="tutorial-texto">Texto del tutorial</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    /*
+     * Validamos el formulario de registro antes
+     * de mandarlo al servidor.
+     */
+    document.getElementById('registro-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      var nombre = document.getElementById('nombre').value;
+      var email = document.getElementById('email').value;
+      var password = document.getElementById('password').value;
+      var password2 = document.getElementById('password2').value;
+      var errorDiv = document.getElementById('registro-error');
+
+      // Verificamos que las contraseñas coincidan
+      if (password !== password2) {
+        errorDiv.textContent = 'Las contraseñas no coinciden';
+        errorDiv.className = 'alerta alerta-error';
+        errorDiv.style.display = 'block';
+        return;
+      }
+
+      API.registro(nombre, email, password).then(function(respuesta) {
+        if (respuesta.ok) {
+          window.location.href = '/pages/usuario/dashboard.html';
+        } else {
+          errorDiv.textContent = respuesta.error || 'Error al registrarse';
+          errorDiv.className = 'alerta alerta-error';
+          errorDiv.style.display = 'block';
+        }
+      }).catch(function() {
+        errorDiv.textContent = 'Error de conexión con el servidor';
+        errorDiv.className = 'alerta alerta-error';
+        errorDiv.style.display = 'block';
+      });
+    });
+  </script>
+</body>
+</html>

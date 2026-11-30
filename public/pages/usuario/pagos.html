@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis pagos — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+
+  <div class="barra-usuario" style="background:var(--grafito);color:white;padding:12px 0;">
+    <div class="contenedor" style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:14px;">✏️ <strong style="color:var(--ocre);" id="nombre-usuario">Usuario</strong></div>
+      <div style="display:flex;gap:20px;">
+        <a href="/pages/usuario/dashboard.html" style="font-size:14px;color:rgba(255,255,255,0.6);">Panel</a>
+        <a href="/pages/usuario/mis-cursos.html" style="font-size:14px;color:rgba(255,255,255,0.6);">Mis cursos</a>
+        <a href="/pages/usuario/pagos.html" style="font-size:14px;color:white;">Pagos</a>
+        <a href="/pages/usuario/certificados.html" style="font-size:14px;color:rgba(255,255,255,0.6);">Certificados</a>
+        <a href="/pages/login.html" style="font-size:14px;color:var(--ocre);">Cerrar sesión</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="page-header" style="padding:60px 0 40px;">
+    <div class="contenedor">
+      <h1>Mis pagos</h1>
+      <p>Historial de pagos y membresías activas.</p>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor">
+      <div class="tarjeta" style="margin-bottom:24px;">
+        <h3 style="font-family:var(--fuente-titulo);margin-bottom:16px;">Historial de pagos</h3>
+        <table class="tabla">
+          <thead>
+            <tr><th>Fecha</th><th>Concepto</th><th>Monto</th><th>Estado</th></tr>
+          </thead>
+          <tbody id="tabla-pagos">
+            <tr><td colspan="4" style="text-align:center;color:var(--grafito-claro);">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <div class="pie-base">&copy; 2026 DibujoAcademia.</div>
+    </div>
+  </footer>
+
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">💳</div>
+      <h2 id="tutorial-titulo">Mis pagos</h2>
+      <p id="tutorial-texto">Acá ves el historial de tus pagos y membresías activas.</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    API.obtenerMisPagos().then(function(pagos) {
+      var tbody = document.getElementById('tabla-pagos');
+      if (!pagos || pagos.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--grafito-claro);">Sin pagos registrados</td></tr>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < pagos.length; i++) {
+        var p = pagos[i];
+        html += '<tr>';
+        html += '<td>' + (p.fecha ? new Date(p.fecha).toLocaleDateString() : '—') + '</td>';
+        html += '<td>' + (p.concepto || 'Curso') + '</td>';
+        html += '<td><strong>$' + Number(p.monto).toLocaleString('es-AR') + '</strong></td>';
+        html += '<td><span class="badge badge-verde">' + (p.estado || 'completado') + '</span></td>';
+        html += '</tr>';
+      }
+      tbody.innerHTML = html;
+    });
+  </script>
+</body>
+</html>

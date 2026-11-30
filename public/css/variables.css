@@ -1,0 +1,34 @@
+﻿/* ============================================
+   VARIABLES DE DISEÑO
+   Todos los colores, fuentes y medidas
+   están centralizados acá para cambiar
+   el tema fácilmente después.
+   ============================================ */
+:root {
+  /* ---- Paleta de colores ---- */
+  --ocre:        #d4a853;     /* Dorado/ocre - nuestro color principal */
+  --ocre-oscuro: #b8913a;     /* Ocre más oscuro para hover */
+  --ocre-claro:  #f0d78a;     /* Ocre clarito para fondos suaves */
+  --grafito:     #1e1e1e;     /* Casi negro para textos importantes */
+  --grafito-claro: #555;      /* Gris oscuro para textos secundarios */
+  --papel:       #faf7f0;     /* Color papel - fondo general */
+  --papel-oscuro:#f0ebe0;     /* Papel un toque más oscuro para tarjetas */
+  --blanco:      #ffffff;
+  --borde-claro: #e0d8cc;     /* Bordes sutiles */
+
+  /* ---- Colores de estado ---- */
+  --exito:       #2ecc71;
+  --error:       #e74c3c;
+  --info:        #3498db;
+
+  /* ---- Fuentes ---- */
+  --fuente-cuerpo: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --fuente-titulo: 'Georgia', 'Times New Roman', serif;
+
+  /* ---- Tamaños ---- */
+  --contenedor-ancho: 1200px;
+  --radio: 8px;
+  --radio-grande: 16px;
+  --sombra: 0 2px 12px rgba(0,0,0,0.08);
+  --sombra-fuerte: 0 4px 24px rgba(0,0,0,0.12);
+}

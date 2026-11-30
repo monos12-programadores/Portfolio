@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Cursos — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">✏️ <span>Admin</span></div>
+    <a href="/pages/admin/dashboard.html">📊 <span>Dashboard</span></a>
+    <a href="/pages/admin/cursos.html" class="activo">📚 <span>Cursos</span></a>
+    <a href="/pages/admin/usuarios.html">👥 <span>Usuarios</span></a>
+    <a href="/pages/admin/membresias.html">💳 <span>Membresías</span></a>
+    <a href="/pages/admin/foro.html">💬 <span>Foro</span></a>
+    <a href="/pages/admin/ingreso.html">📥 <span>Ingresos</span></a>
+    <a href="/pages/login.html" style="margin-top:auto;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">🚪 <span>Cerrar sesión</span></a>
+  </aside>
+
+  <main class="main-con-sidebar">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+      <h1 style="font-family:var(--fuente-titulo);font-size:1.8rem;">Gestión de Cursos</h1>
+      <button class="btn btn-ocre" onclick="mostrarFormularioCurso()">+ Nuevo curso</button>
+    </div>
+
+    <!-- Mensajes -->
+    <div id="mensaje" style="display:none;"></div>
+
+    <!-- Tabla de cursos -->
+    <div class="tarjeta">
+      <table class="tabla">
+        <thead>
+          <tr><th>ID</th><th>Título</th><th>Categoría</th><th>Profesor</th><th>Precio</th><th>Clases</th><th>Acciones</th></tr>
+        </thead>
+        <tbody id="tabla-cursos">
+          <tr><td colspan="7" style="text-align:center;color:var(--grafito-claro);">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Formulario para crear/editar curso -->
+    <div class="tarjeta" id="form-curso" style="display:none;margin-top:24px;">
+      <h3 style="font-family:var(--fuente-titulo);margin-bottom:16px;" id="form-titulo">Nuevo curso</h3>
+      <form id="curso-form">
+        <input type="hidden" id="curso-id">
+        <div class="campo">
+          <label for="curso-titulo">Título del curso</label>
+          <input type="text" id="curso-titulo-input" placeholder="Ej: Dibujo a Lápiz para Principiantes" required>
+        </div>
+        <div class="campo">
+          <label for="curso-categoria">Categoría</label>
+          <select id="curso-categoria">
+            <option value="">Seleccionar...</option>
+            <option value="Dibujo a Lápiz">Dibujo a Lápiz</option>
+            <option value="Ilustración Digital">Ilustración Digital</option>
+            <option value="Figura Humana">Figura Humana</option>
+            <option value="Tinta y Acuarela">Tinta y Acuarela</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="curso-descripcion">Descripción</label>
+          <textarea id="curso-descripcion" rows="3" placeholder="Descripción del curso..." required></textarea>
+        </div>
+        <div class="campo">
+          <label for="curso-precio">Precio ($)</label>
+          <input type="number" id="curso-precio" placeholder="0 = gratis" min="0">
+        </div>
+        <div class="campo">
+          <label for="curso-profesor">Nombre del profesor</label>
+          <input type="text" id="curso-profesor" placeholder="Ej: Ana López">
+        </div>
+        <div style="display:flex;gap:12px;">
+          <button type="submit" class="btn btn-ocre" id="btn-guardar-curso">Guardar curso</button>
+          <button type="button" class="btn btn-borde" onclick="cancelarEdicion()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- TUTORIAL -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">📚</div>
+      <h2 id="tutorial-titulo">Gestión de Cursos</h2>
+      <p id="tutorial-texto">Acá podés crear, editar y eliminar cursos de la plataforma.</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    function cargarCursos() {
+      API.listarCursos().then(function(cursos) {
+        var tbody = document.getElementById('tabla-cursos');
+        if (!cursos || cursos.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--grafito-claro);">No hay cursos todavía</td></tr>';
+          return;
+        }
+        var html = '';
+        for (var i = 0; i < cursos.length; i++) {
+          var c = cursos[i];
+          html += '<tr>';
+          html += '<td>' + c.id + '</td>';
+          html += '<td><strong>' + (c.titulo || '—') + '</strong></td>';
+          html += '<td>' + (c.categoria || '—') + '</td>';
+          html += '<td>' + (c.profesor_nombre || '—') + '</td>';
+          html += '<td>' + (c.precio > 0 ? '$' + Number(c.precio).toLocaleString('es-AR') : 'Gratis') + '</td>';
+          html += '<td>' + (c.clases_count || '0') + '</td>';
+          html += '<td>';
+          html += '<button class="btn btn-borde btn-chico" onclick="editarCurso(' + c.id + ')" style="margin-right:4px;">✏️</button>';
+          html += '<button class="btn btn-peligro btn-chico" onclick="eliminarCurso(' + c.id + ')">🗑️</button>';
+          html += '</td></tr>';
+        }
+        tbody.innerHTML = html;
+      });
+    }
+
+    function mostrarFormularioCurso() {
+      document.getElementById('form-curso').style.display = 'block';
+      document.getElementById('form-titulo').textContent = 'Nuevo curso';
+      document.getElementById('btn-guardar-curso').textContent = 'Crear curso';
+      document.getElementById('curso-id').value = '';
+      document.getElementById('curso-form').reset();
+      window.scrollTo({ top: document.getElementById('form-curso').offsetTop, behavior: 'smooth' });
+    }
+
+    function cancelarEdicion() {
+      document.getElementById('form-curso').style.display = 'none';
+    }
+
+    function editarCurso(id) {
+      API.obtenerCurso(id).then(function(curso) {
+        if (!curso) return;
+        document.getElementById('form-curso').style.display = 'block';
+        document.getElementById('form-titulo').textContent = 'Editar curso';
+        document.getElementById('btn-guardar-curso').textContent = 'Guardar cambios';
+        document.getElementById('curso-id').value = curso.id;
+        document.getElementById('curso-titulo-input').value = curso.titulo || '';
+        document.getElementById('curso-categoria').value = curso.categoria || '';
+        document.getElementById('curso-descripcion').value = curso.descripcion || '';
+        document.getElementById('curso-precio').value = curso.precio || '';
+        document.getElementById('curso-profesor').value = curso.profesor_nombre || '';
+        window.scrollTo({ top: document.getElementById('form-curso').offsetTop, behavior: 'smooth' });
+      });
+    }
+
+    function eliminarCurso(id) {
+      if (!confirm('¿Estás seguro de eliminar este curso?')) return;
+      API.eliminarCurso(id).then(function(resp) {
+        if (resp.ok) {
+          mostrarMensaje('Curso eliminado correctamente', 'exito');
+          cargarCursos();
+        } else {
+          mostrarMensaje(resp.error || 'Error al eliminar', 'error');
+        }
+      });
+    }
+
+    function mostrarMensaje(texto, tipo) {
+      var div = document.getElementById('mensaje');
+      div.textContent = texto;
+      div.className = 'alerta alerta-' + tipo;
+      div.style.display = 'block';
+      setTimeout(function() { div.style.display = 'none'; }, 3000);
+    }
+
+    document.getElementById('curso-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      var id = document.getElementById('curso-id').value;
+      var datos = {
+        titulo: document.getElementById('curso-titulo-input').value,
+        categoria: document.getElementById('curso-categoria').value,
+        descripcion: document.getElementById('curso-descripcion').value,
+        precio: parseFloat(document.getElementById('curso-precio').value) || 0,
+        profesor_nombre: document.getElementById('curso-profesor').value
+      };
+
+      var promesa = id ? API.actualizarCurso(id, datos) : API.crearCurso(datos);
+
+      promesa.then(function(resp) {
+        if (resp.ok) {
+          mostrarMensaje(id ? 'Curso actualizado' : 'Curso creado', 'exito');
+          cancelarEdicion();
+          cargarCursos();
+        } else {
+          mostrarMensaje(resp.error || 'Error al guardar', 'error');
+        }
+      });
+    });
+
+    cargarCursos();
+  </script>
+</body>
+</html>

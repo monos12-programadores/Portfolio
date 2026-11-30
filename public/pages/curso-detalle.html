@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curso — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <style>
+    /*
+     * ESTILOS DEL DETALLE DEL CURSO
+     * Muestra info completa del curso,
+     * las clases que tiene y el botón
+     * para inscribirse.
+     */
+    .detalle-header {
+      padding: 120px 0 48px;
+      background: linear-gradient(135deg, var(--grafito), #2a2a2a);
+      color: white;
+    }
+
+    .detalle-header-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .detalle-header h1 {
+      font-family: var(--fuente-titulo);
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+    }
+
+    .detalle-header .meta {
+      display: flex;
+      gap: 24px;
+      margin: 16px 0 24px;
+      font-size: 14px;
+      opacity: 0.7;
+    }
+
+    .detalle-header .descripcion {
+      font-size: 16px;
+      line-height: 1.7;
+      opacity: 0.8;
+      margin-bottom: 24px;
+    }
+
+    .detalle-imagen {
+      width: 100%;
+      aspect-ratio: 16/9;
+      border-radius: var(--radio-grande);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Lista de clases del curso */
+    .clase-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--blanco);
+      border-radius: var(--radio);
+      margin-bottom: 12px;
+      box-shadow: var(--sombra);
+      transition: transform 0.2s;
+    }
+
+    .clase-item:hover {
+      transform: translateX(4px);
+    }
+
+    .clase-item .numero {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--ocre-claro);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--ocre-oscuro);
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .clase-item .info {
+      flex: 1;
+    }
+
+    .clase-item .info h4 {
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .clase-item .info p {
+      font-size: 13px;
+      color: var(--grafito-claro);
+    }
+
+    .clase-item .duracion {
+      font-size: 13px;
+      color: var(--grafito-claro);
+    }
+
+    @media (max-width: 768px) {
+      .detalle-header-inner { grid-template-columns: 1fr; }
+      .detalle-header h1 { font-size: 1.8rem; }
+      .detalle-imagen { font-size: 4rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav-principal pegajosa">
+    <div class="contenedor nav-inner">
+      <a href="/" class="nav-logo">✏️ Dibujo<span>Academia</span></a>
+      <div class="nav-links">
+        <a href="/pages/cursos.html">Cursos</a>
+        <a href="/pages/manual.html">Manual</a>
+        <a href="/pages/login.html">Ingresar</a>
+        <a href="/pages/registro.html" class="btn btn-ocre btn-chico">Empezá a dibujar</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==========================================
+       HEADER DEL CURSO
+       Se rellena con JS según el curso elegido.
+       ========================================== -->
+  <section class="detalle-header" id="detalle-header">
+    <div class="contenedor detalle-header-inner">
+      <div>
+        <a href="/pages/cursos.html" style="color:rgba(255,255,255,0.5);font-size:14px;">← Todos los cursos</a>
+        <h1 id="curso-titulo">Cargando...</h1>
+        <div class="meta">
+          <span id="curso-categoria">—</span>
+          <span id="curso-profesor">—</span>
+          <span id="curso-clases">—</span>
+        </div>
+        <p class="descripcion" id="curso-descripcion">Cargando información del curso...</p>
+        <a class="btn btn-ocre btn-grande" id="curso-inscribirse" href="/pages/login.html">Inscribirme ahora</a>
+      </div>
+      <div class="detalle-imagen" id="curso-imagen">✏️</div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       CLASES DEL CURSO
+       ========================================== -->
+  <section class="seccion">
+    <div class="contenedor">
+      <div class="seccion-titulo">
+        <h2>Clases del curso</h2>
+        <p id="clases-subtitulo">Contenido del curso</p>
+      </div>
+      <div id="clases-lista">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <div class="pie-grid">
+        <div>
+          <div class="pie-logo">✏️ Dibujo<span>Academia</span></div>
+          <p>La plataforma de cursos de dibujo online más copada de Latinoamérica.</p>
+        </div>
+        <div>
+          <h4>Plataforma</h4>
+          <a href="/pages/login.html">Iniciar sesión</a>
+          <a href="/pages/registro.html">Crear cuenta</a>
+          <a href="/pages/manual.html">Manual de uso</a>
+        </div>
+        <div>
+          <h4>Contacto</h4>
+          <p><a href="mailto:cuentadetrabajotecnica5@gmail.com">cuentadetrabajotecnica5@gmail.com</a></p>
+          <p><a href="https://wa.me/5491124689857">+54 9 11 2468-9857</a></p>
+          <p><a href="https://www.instagram.com/m0ust4ch3pa1nt3r" target="_blank" rel="noopener">@m0ust4ch3pa1nt3r</a></p>
+          <p>Buenos Aires, Argentina</p>
+        </div>
+      </div>
+      <div class="pie-base">&copy; 2026 DibujoAcademia. Todos los derechos reservados.</div>
+    </div>
+  </footer>
+
+  <!-- TUTORIAL -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">✏️</div>
+      <h2 id="tutorial-titulo">Bienvenido</h2>
+      <p id="tutorial-texto">Texto del tutorial</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    /*
+     * DETALLE DEL CURSO
+     * Lee el ID de la URL, busca el curso
+     * en la API y muestra toda su info.
+     */
+    var dibujos = ['✏️', '🎨', '🖌️', '🖼️', '✍️', '🎯'];
+
+    function obtenerIdDeURL() {
+      var partes = window.location.search.substring(1).split('&');
+      for (var i = 0; i < partes.length; i++) {
+        var kv = partes[i].split('=');
+        if (kv[0] === 'id') return kv[1];
+      }
+      return null;
+    }
+
+    var cursoId = obtenerIdDeURL();
+
+    if (cursoId) {
+      API.obtenerCurso(cursoId).then(function(curso) {
+        if (!curso) {
+          document.getElementById('curso-titulo').textContent = 'Curso no encontrado';
+          return;
+        }
+
+        // Rellenamos los datos del curso
+        document.getElementById('curso-titulo').textContent = curso.titulo;
+        document.getElementById('curso-categoria').textContent = curso.categoria || 'Dibujo';
+        document.getElementById('curso-profesor').textContent = 'Por ' + (curso.profesor_nombre || 'Docente');
+        document.getElementById('curso-clases').textContent = (curso.clases_count || 'Varias') + ' clases';
+        document.getElementById('curso-descripcion').textContent = curso.descripcion || 'Sin descripción disponible.';
+
+        var dibujo = dibujos[cursoId % dibujos.length] || '✏️';
+        document.getElementById('curso-imagen').textContent = dibujo;
+
+        var boton = document.getElementById('curso-inscribirse');
+        if (curso.precio > 0) {
+          boton.textContent = 'Inscribirme — $' + Number(curso.precio).toLocaleString('es-AR');
+        } else {
+          boton.textContent = 'Inscribirme gratis';
+        }
+
+        // Cargamos las clases
+        API.obtenerClases(cursoId).then(function(clases) {
+          var contenedor = document.getElementById('clases-lista');
+          document.getElementById('clases-subtitulo').textContent = (clases ? clases.length : 0) + ' clases disponibles';
+
+          if (!clases || clases.length === 0) {
+            contenedor.innerHTML = '<p style="text-align:center;color:var(--grafito-claro);padding:20px;">Este curso no tiene clases agregadas todavía.</p>';
+            return;
+          }
+
+          var html = '';
+          for (var i = 0; i < clases.length; i++) {
+            var cl = clases[i];
+            html += '<div class="clase-item">';
+            html += '<div class="numero">' + (i + 1) + '</div>';
+            html += '<div class="info">';
+            html += '<h4>' + (cl.titulo || 'Clase ' + (i + 1)) + '</h4>';
+            html += '<p>' + (cl.descripcion || '') + '</p>';
+            html += '</div>';
+            html += '<span class="duracion">' + (cl.duracion || '—') + '</span>';
+            html += '</div>';
+          }
+          contenedor.innerHTML = html;
+        }).catch(function() {
+          document.getElementById('clases-lista').innerHTML = '<p style="text-align:center;color:var(--grafito-claro);padding:20px;">Error al cargar las clases.</p>';
+        });
+
+      }).catch(function() {
+        document.getElementById('curso-titulo').textContent = 'Error al cargar el curso';
+      });
+    } else {
+      document.getElementById('curso-titulo').textContent = 'Curso no encontrado';
+      document.getElementById('curso-descripcion').textContent = 'No se especificó un ID de curso válido.';
+    }
+  </script>
+</body>
+</html>

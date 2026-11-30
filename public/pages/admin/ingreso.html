@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Ingresos — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">✏️ <span>Admin</span></div>
+    <a href="/pages/admin/dashboard.html">📊 <span>Dashboard</span></a>
+    <a href="/pages/admin/cursos.html">📚 <span>Cursos</span></a>
+    <a href="/pages/admin/usuarios.html">👥 <span>Usuarios</span></a>
+    <a href="/pages/admin/membresias.html">💳 <span>Membresías</span></a>
+    <a href="/pages/admin/foro.html">💬 <span>Foro</span></a>
+    <a href="/pages/admin/ingreso.html" class="activo">📥 <span>Ingresos</span></a>
+    <a href="/pages/login.html" style="margin-top:auto;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">🚪 <span>Cerrar sesión</span></a>
+  </aside>
+
+  <main class="main-con-sidebar">
+    <h1 style="font-family:var(--fuente-titulo);font-size:1.8rem;margin-bottom:24px;">Ingresos</h1>
+
+    <!-- Resumen -->
+    <div class="grilla grilla-3" style="margin-bottom:32px;">
+      <div class="stat-card">
+        <div class="icono">💰</div>
+        <div class="numero" id="total-ingresos">—</div>
+        <div class="etiqueta">Ingresos totales</div>
+      </div>
+      <div class="stat-card">
+        <div class="icono">📊</div>
+        <div class="numero" id="ingresos-mes">—</div>
+        <div class="etiqueta">Este mes</div>
+      </div>
+      <div class="stat-card">
+        <div class="icono">📦</div>
+        <div class="numero" id="total-transacciones">—</div>
+        <div class="etiqueta">Transacciones</div>
+      </div>
+    </div>
+
+    <!-- Tabla de transacciones -->
+    <div class="tarjeta">
+      <h3 style="font-family:var(--fuente-titulo);margin-bottom:16px;">Historial de transacciones</h3>
+      <table class="tabla">
+        <thead>
+          <tr><th>ID</th><th>Usuario</th><th>Concepto</th><th>Monto</th><th>Método</th><th>Fecha</th><th>Estado</th></tr>
+        </thead>
+        <tbody id="tabla-transacciones">
+          <tr><td colspan="7" style="text-align:center;color:var(--grafito-claro);">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- TUTORIAL -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">📥</div>
+      <h2 id="tutorial-titulo">Ingresos</h2>
+      <p id="tutorial-texto">Controlá todas las transacciones y pagos de la plataforma.</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    API.obtenerTransacciones().then(function(transacciones) {
+      var tbody = document.getElementById('tabla-transacciones');
+      if (!transacciones || transacciones.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--grafito-claro);">Sin transacciones</td></tr>';
+        return;
+      }
+
+      var total = 0;
+      var html = '';
+      for (var i = 0; i < transacciones.length; i++) {
+        var t = transacciones[i];
+        total += parseFloat(t.monto) || 0;
+        html += '<tr>';
+        html += '<td>' + t.id + '</td>';
+        html += '<td>' + (t.usuario_nombre || '—') + '</td>';
+        html += '<td>' + (t.concepto || '—') + '</td>';
+        html += '<td><strong>$' + Number(t.monto).toLocaleString('es-AR') + '</strong></td>';
+        html += '<td>' + (t.metodo || '—') + '</td>';
+        html += '<td>' + (t.fecha ? new Date(t.fecha).toLocaleDateString() : '—') + '</td>';
+        html += '<td><span class="badge badge-verde">' + (t.estado || 'completado') + '</span></td>';
+        html += '</tr>';
+      }
+      tbody.innerHTML = html;
+
+      // Totales
+      document.getElementById('total-ingresos').textContent = '$' + total.toLocaleString('es-AR');
+      document.getElementById('total-transacciones').textContent = transacciones.length;
+
+      // Ingresos del mes (aproximado)
+      var mesActual = new Date().getMonth();
+      var ingresosMes = transacciones.filter(function(t) {
+        if (!t.fecha) return false;
+        return new Date(t.fecha).getMonth() === mesActual;
+      }).reduce(function(sum, t) {
+        return sum + (parseFloat(t.monto) || 0);
+      }, 0);
+      document.getElementById('ingresos-mes').textContent = '$' + ingresosMes.toLocaleString('es-AR');
+    });
+  </script>
+</body>
+</html>

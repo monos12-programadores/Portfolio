@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Foro — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">✏️ <span>Admin</span></div>
+    <a href="/pages/admin/dashboard.html">📊 <span>Dashboard</span></a>
+    <a href="/pages/admin/cursos.html">📚 <span>Cursos</span></a>
+    <a href="/pages/admin/usuarios.html">👥 <span>Usuarios</span></a>
+    <a href="/pages/admin/membresias.html">💳 <span>Membresías</span></a>
+    <a href="/pages/admin/foro.html" class="activo">💬 <span>Foro</span></a>
+    <a href="/pages/admin/ingreso.html">📥 <span>Ingresos</span></a>
+    <a href="/pages/login.html" style="margin-top:auto;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">🚪 <span>Cerrar sesión</span></a>
+  </aside>
+
+  <main class="main-con-sidebar">
+    <h1 style="font-family:var(--fuente-titulo);font-size:1.8rem;margin-bottom:24px;">Foro — Moderación</h1>
+
+    <div id="mensaje" style="display:none;"></div>
+
+    <div class="tarjeta">
+      <table class="tabla">
+        <thead>
+          <tr><th>ID</th><th>Usuario</th><th>Curso</th><th>Mensaje</th><th>Fecha</th><th>Acciones</th></tr>
+        </thead>
+        <tbody id="tabla-foro">
+          <tr><td colspan="6" style="text-align:center;color:var(--grafito-claro);">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- TUTORIAL -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">💬</div>
+      <h2 id="tutorial-titulo">Foro</h2>
+      <p id="tutorial-texto">Acá podés moderar los mensajes del foro de cada curso.</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    API.obtenerMensajesForo().then(function(mensajes) {
+      var tbody = document.getElementById('tabla-foro');
+      if (!mensajes || mensajes.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--grafito-claro);">Sin mensajes en el foro</td></tr>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < mensajes.length; i++) {
+        var m = mensajes[i];
+        html += '<tr>';
+        html += '<td>' + m.id + '</td>';
+        html += '<td>' + (m.usuario_nombre || '—') + '</td>';
+        html += '<td>' + (m.curso_titulo || '—') + '</td>';
+        html += '<td>' + (m.mensaje || '').substring(0, 60) + '...</td>';
+        html += '<td>' + (m.fecha ? new Date(m.fecha).toLocaleDateString() : '—') + '</td>';
+        html += '<td><button class="btn btn-peligro btn-chico" onclick="eliminarMensaje(' + m.id + ')">Eliminar</button></td>';
+        html += '</tr>';
+      }
+      tbody.innerHTML = html;
+    });
+
+    function eliminarMensaje(id) {
+      if (!confirm('¿Eliminar este mensaje del foro?')) return;
+      API.eliminarMensajeForo(id).then(function(resp) {
+        if (resp.ok) location.reload();
+      });
+    }
+  </script>
+</body>
+</html>

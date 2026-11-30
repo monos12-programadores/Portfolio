@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cursos — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <!-- ==========================================
+       NAVEGACIÓN
+       ========================================== -->
+  <nav class="nav-principal pegajosa" id="nav-principal">
+    <div class="contenedor nav-inner">
+      <a href="/" class="nav-logo">✏️ Dibujo<span>Academia</span></a>
+      <div class="nav-links">
+        <a href="/pages/cursos.html">Cursos</a>
+        <a href="/pages/manual.html">Manual</a>
+        <a href="/pages/login.html">Ingresar</a>
+        <a href="/pages/registro.html" class="btn btn-ocre btn-chico">Empezá a dibujar</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==========================================
+       HEADER
+       ========================================== -->
+  <section class="page-header">
+    <div class="contenedor">
+      <h1>Catálogo de cursos</h1>
+      <p>Elegí el curso que va con tu nivel y empezá a dibujar.</p>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       LISTADO DE CURSOS
+       Se carga desde la API con un spinner
+       mientras tanto.
+       ========================================== -->
+  <section class="seccion">
+    <div class="contenedor">
+      <!-- Filtros por categoría -->
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px;" id="filtros">
+        <button class="btn btn-ocre btn-chico filtro-btn" data-categoria="todas" onclick="filtrarCursos('todas')">Todas</button>
+        <button class="btn btn-borde btn-chico filtro-btn" data-categoria="Dibujo a Lápiz" onclick="filtrarCursos('Dibujo a Lápiz')">Dibujo a Lápiz</button>
+        <button class="btn btn-borde btn-chico filtro-btn" data-categoria="Ilustración Digital" onclick="filtrarCursos('Ilustración Digital')">Ilustración Digital</button>
+        <button class="btn btn-borde btn-chico filtro-btn" data-categoria="Figura Humana" onclick="filtrarCursos('Figura Humana')">Figura Humana</button>
+        <button class="btn btn-borde btn-chico filtro-btn" data-categoria="Tinta y Acuarela" onclick="filtrarCursos('Tinta y Acuarela')">Tinta y Acuarela</button>
+      </div>
+
+      <!-- Grilla de cursos -->
+      <div class="grilla grilla-3" id="cursos-lista">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       FOOTER
+       ========================================== -->
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <div class="pie-grid">
+        <div>
+          <div class="pie-logo">✏️ Dibujo<span>Academia</span></div>
+          <p>La plataforma de cursos de dibujo online más copada de Latinoamérica.</p>
+        </div>
+        <div>
+          <h4>Cursos</h4>
+          <a href="/pages/cursos.html">Dibujo a Lápiz</a>
+          <a href="/pages/cursos.html">Ilustración Digital</a>
+          <a href="/pages/cursos.html">Figura Humana</a>
+          <a href="/pages/cursos.html">Tinta y Acuarela</a>
+        </div>
+        <div>
+          <h4>Plataforma</h4>
+          <a href="/pages/login.html">Iniciar sesión</a>
+          <a href="/pages/registro.html">Crear cuenta</a>
+          <a href="/pages/manual.html">Manual de uso</a>
+        </div>
+        <div>
+          <h4>Contacto</h4>
+          <p><a href="mailto:cuentadetrabajotecnica5@gmail.com">cuentadetrabajotecnica5@gmail.com</a></p>
+          <p><a href="https://wa.me/5491124689857">+54 9 11 2468-9857</a></p>
+          <p><a href="https://www.instagram.com/m0ust4ch3pa1nt3r" target="_blank" rel="noopener">@m0ust4ch3pa1nt3r</a></p>
+          <p>Buenos Aires, Argentina</p>
+        </div>
+      </div>
+      <div class="pie-base">&copy; 2026 DibujoAcademia. Todos los derechos reservados.</div>
+    </div>
+  </footer>
+
+  <!-- TUTORIAL -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">✏️</div>
+      <h2 id="tutorial-titulo">Bienvenido</h2>
+      <p id="tutorial-texto">Texto del tutorial</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    /*
+     * VARIABLES GLOBALES
+     * Guardamos todos los cursos acá para
+     * poder filtrarlos sin llamar a la API
+     * cada vez.
+     */
+    var todosLosCursos = [];
+
+    /*
+     * CARGA INICIAL
+     * Apenas entra a la página, pedimos los
+     * cursos al servidor.
+     */
+    API.listarCursos().then(function(lista) {
+      todosLosCursos = lista || [];
+      mostrarCursos(todosLosCursos);
+    }).catch(function() {
+      document.getElementById('cursos-lista').innerHTML =
+        '<p style="text-align:center;color:var(--grafito-claro);padding:40px;">No se pudieron cargar los cursos.</p>';
+    });
+
+    /*
+     * MOSTRAR CURSOS
+     * Recibe un array de cursos y los pinta
+     * en la grilla.
+     */
+    function mostrarCursos(cursos) {
+      var contenedor = document.getElementById('cursos-lista');
+      if (!cursos || cursos.length === 0) {
+        contenedor.innerHTML = '<p style="text-align:center;color:var(--grafito-claro);padding:40px;">No hay cursos en esta categoría.</p>';
+        return;
+      }
+
+      var dibujos = ['✏️', '🎨', '🖌️', '🖼️', '✍️', '🎯'];
+      var html = '';
+      for (var i = 0; i < cursos.length; i++) {
+        var c = cursos[i];
+        var dibujo = dibujos[i % dibujos.length];
+        html += '<a href="/pages/curso-detalle.html?id=' + c.id + '" class="curso-tarjeta" style="display:block;color:var(--grafito);">';
+        html += '<div class="curso-imagen" style="background:linear-gradient(135deg,var(--papel-oscuro),var(--papel));font-size:4rem;">' + dibujo + '</div>';
+        html += '<div class="curso-cuerpo">';
+        html += '<div class="curso-categoria">' + (c.categoria || 'Dibujo') + '</div>';
+        html += '<div class="curso-titulo">' + c.titulo + '</div>';
+        html += '<div class="curso-profesor">Por ' + (c.profesor_nombre || 'Docente DibujoAcademia') + '</div>';
+        html += '<div class="curso-descripcion">' + (c.descripcion || '').substring(0, 100) + '...</div>';
+        html += '<div class="curso-footer">';
+        html += '<span class="curso-precio">' + (c.precio > 0 ? '$' + Number(c.precio).toLocaleString('es-AR') : 'Gratis') + '</span>';
+        html += '<span class="btn btn-ocre btn-chico">Ver más</span>';
+        html += '</div></div></a>';
+      }
+      contenedor.innerHTML = html;
+    }
+
+    /*
+     * FILTRAR CURSOS
+     * Filtra por categoría y actualiza
+     * los botones para marcar el activo.
+     */
+    var filtroActual = 'todas';
+
+    function filtrarCursos(categoria) {
+      filtroActual = categoria;
+
+      // Marcamos el botón activo
+      var btns = document.querySelectorAll('.filtro-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].className = 'btn btn-borde btn-chico filtro-btn';
+        if (btns[i].getAttribute('data-categoria') === categoria) {
+          btns[i].className = 'btn btn-ocre btn-chico filtro-btn';
+        }
+      }
+
+      // Filtramos
+      if (categoria === 'todas') {
+        mostrarCursos(todosLosCursos);
+      } else {
+        var filtrados = todosLosCursos.filter(function(c) {
+          return c.categoria === categoria;
+        });
+        mostrarCursos(filtrados);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pago confirmado — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <style>
+    /*
+     * CONFIRMACIÓN DE PAGO
+     * Se muestra después de pagar, con un
+     * mensaje de éxito y los siguientes pasos.
+     */
+    .confirmacion {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .confirmacion-card {
+      background: var(--blanco);
+      border-radius: var(--radio-grande);
+      padding: 48px 40px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: var(--sombra-fuerte);
+    }
+
+    .confirmacion-card .icono {
+      font-size: 5rem;
+      margin-bottom: 16px;
+    }
+
+    .confirmacion-card h1 {
+      font-family: var(--fuente-titulo);
+      font-size: 2rem;
+      margin-bottom: 12px;
+      color: var(--exito);
+    }
+
+    .confirmacion-card p {
+      color: var(--grafito-claro);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .confirmacion-card .acciones {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       PÁGINA DE CONFIRMACIÓN
+       Acá llega el usuario después de pagar.
+       ========================================== -->
+  <div class="confirmacion">
+    <div class="confirmacion-card">
+      <div class="icono">✅</div>
+      <h1>¡Pago confirmado!</h1>
+      <p>Ya estás inscripto en el curso. Te enviamos los detalles a tu email. Ahora podés arrancar a dibujar cuando quieras.</p>
+      <div class="acciones">
+        <a href="/pages/usuario/mis-cursos.html" class="btn btn-ocre">Ir a mis cursos</a>
+        <a href="/pages/cursos.html" class="btn btn-borde">Seguir explorando</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TUTORIAL -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">✅</div>
+      <h2 id="tutorial-titulo">Pago exitoso</h2>
+      <p id="tutorial-texto">Ya podés acceder al curso desde "Mis Cursos". ¡A dibujar!</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+</body>
+</html>

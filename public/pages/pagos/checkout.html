@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <style>
+    /*
+     * CHECKOUT / PAGO
+     * Pantalla para confirmar y pagar un curso.
+     * Muestra el resumen de la compra y los
+     * métodos de pago disponibles.
+     */
+    .checkout-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 40px;
+      padding: 40px 0;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .checkout-form h1 {
+      font-family: var(--fuente-titulo);
+      font-size: 1.8rem;
+      margin-bottom: 24px;
+    }
+
+    /* Opciones de método de pago */
+    .metodo-pago {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      border: 2px solid var(--borde-claro);
+      border-radius: var(--radio);
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .metodo-pago:hover {
+      border-color: var(--ocre);
+    }
+
+    .metodo-pago.seleccionado {
+      border-color: var(--ocre);
+      background: var(--ocre-claro);
+    }
+
+    .metodo-pago .icono {
+      font-size: 1.5rem;
+    }
+
+    .metodo-pago .info h4 {
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .metodo-pago .info p {
+      font-size: 13px;
+      color: var(--grafito-claro);
+    }
+
+    /* Resumen de la compra al costado */
+    .checkout-resumen {
+      background: var(--papel-oscuro);
+      border-radius: var(--radio-grande);
+      padding: 28px;
+      position: sticky;
+      top: 80px;
+    }
+
+    .checkout-resumen h3 {
+      font-family: var(--fuente-titulo);
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--borde-claro);
+    }
+
+    .resumen-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .resumen-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.2rem;
+      font-weight: 700;
+      padding-top: 16px;
+      border-top: 2px solid var(--borde-claro);
+      margin-top: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .checkout-layout { grid-template-columns: 1fr; }
+      .checkout-resumen { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav-principal pegajosa">
+    <div class="contenedor nav-inner">
+      <a href="/" class="nav-logo">✏️ Dibujo<span>Academia</span></a>
+      <div class="nav-links">
+        <a href="/pages/cursos.html">← Volver a cursos</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==========================================
+       CHECKOUT
+       Formulario de pago con resumen.
+       ========================================== -->
+  <div class="contenedor checkout-layout">
+    <!-- Formulario -->
+    <div class="checkout-form">
+      <h1>Completar compra</h1>
+
+      <div id="mensaje-error" style="display:none;"></div>
+
+      <!-- Datos del comprador -->
+      <div class="tarjeta" style="margin-bottom:24px;">
+        <h3 style="font-family:var(--fuente-titulo);margin-bottom:16px;">Tus datos</h3>
+        <div class="campo">
+          <label for="checkout-nombre">Nombre completo</label>
+          <input type="text" id="checkout-nombre" placeholder="Como figura en la tarjeta" required>
+        </div>
+        <div class="campo">
+          <label for="checkout-email">Email</label>
+          <input type="email" id="checkout-email" placeholder="tu@email.com" required>
+        </div>
+      </div>
+
+      <!-- Método de pago -->
+      <div class="tarjeta" style="margin-bottom:24px;">
+        <h3 style="font-family:var(--fuente-titulo);margin-bottom:16px;">Método de pago</h3>
+
+        <div class="metodo-pago seleccionado" onclick="seleccionarMetodo(this, 'mercadopago')">
+          <div class="icono">🟡</div>
+          <div class="info">
+            <h4>Mercado Pago</h4>
+            <p>Pagá con débito, crédito o efectivo</p>
+          </div>
+        </div>
+
+        <div class="metodo-pago" onclick="seleccionarMetodo(this, 'paypal')">
+          <div class="icono">🔵</div>
+          <div class="info">
+            <h4>PayPal</h4>
+            <p>Pagá con tu cuenta de PayPal</p>
+          </div>
+        </div>
+
+        <div class="metodo-pago" onclick="seleccionarMetodo(this, 'transferencia')">
+          <div class="icono">🏦</div>
+          <div class="info">
+            <h4>Transferencia bancaria</h4>
+            <p>Transferí desde tu banco</p>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-ocre btn-grande" style="width:100%;" onclick="procesarPago()">Pagar ahora</button>
+    </div>
+
+    <!-- Resumen -->
+    <div class="checkout-resumen" id="checkout-resumen">
+      <h3>Resumen de compra</h3>
+      <div class="resumen-item">
+        <span id="resumen-curso">Curso de dibujo</span>
+        <span id="resumen-precio">—</span>
+      </div>
+      <div class="resumen-total">
+        <span>Total</span>
+        <span id="resumen-total">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TUTORIAL -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">💳</div>
+      <h2 id="tutorial-titulo">Checkout</h2>
+      <p id="tutorial-texto">Completá tus datos y elegí el método de pago para inscribirte al curso.</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    /*
+     * CHECKOUT
+     * Lee el ID del curso de la URL, carga
+     * sus datos y procesa el pago.
+     */
+    var metodoSeleccionado = 'mercadopago';
+    var cursoActual = null;
+
+    function obtenerParametro(nombre) {
+      var partes = window.location.search.substring(1).split('&');
+      for (var i = 0; i < partes.length; i++) {
+        var kv = partes[i].split('=');
+        if (kv[0] === nombre) return kv[1];
+      }
+      return null;
+    }
+
+    var cursoId = obtenerParametro('curso');
+
+    if (cursoId) {
+      API.obtenerCurso(cursoId).then(function(curso) {
+        if (!curso) return;
+        cursoActual = curso;
+        document.getElementById('resumen-curso').textContent = curso.titulo || 'Curso';
+        var precio = curso.precio > 0 ? '$' + Number(curso.precio).toLocaleString('es-AR') : 'Gratis';
+        document.getElementById('resumen-precio').textContent = precio;
+        document.getElementById('resumen-total').textContent = precio;
+      });
+    }
+
+    function seleccionarMetodo(el, metodo) {
+      metodoSeleccionado = metodo;
+      var metodos = document.querySelectorAll('.metodo-pago');
+      for (var i = 0; i < metodos.length; i++) {
+        metodos[i].classList.remove('seleccionado');
+      }
+      el.classList.add('seleccionado');
+    }
+
+    function procesarPago() {
+      var nombre = document.getElementById('checkout-nombre').value;
+      var email = document.getElementById('checkout-email').value;
+      var errorDiv = document.getElementById('mensaje-error');
+
+      if (!nombre || !email) {
+        errorDiv.textContent = 'Completá todos los datos';
+        errorDiv.className = 'alerta alerta-error';
+        errorDiv.style.display = 'block';
+        return;
+      }
+
+      // Llamamos a la API de pagos
+      API.procesarPago({
+        curso_id: cursoId,
+        nombre: nombre,
+        email: email,
+        metodo: metodoSeleccionado,
+        monto: cursoActual ? cursoActual.precio : 0
+      }).then(function(respuesta) {
+        if (respuesta.ok) {
+          window.location.href = '/pages/pagos/confirmacion.html?curso=' + cursoId;
+        } else {
+          errorDiv.textContent = respuesta.error || 'Error al procesar el pago';
+          errorDiv.className = 'alerta alerta-error';
+          errorDiv.style.display = 'block';
+        }
+      }).catch(function() {
+        errorDiv.textContent = 'Error de conexión';
+        errorDiv.className = 'alerta alerta-error';
+        errorDiv.style.display = 'block';
+      });
+    }
+  </script>
+</body>
+</html>

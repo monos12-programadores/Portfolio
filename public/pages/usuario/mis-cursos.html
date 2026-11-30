@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis cursos — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+
+  <div class="barra-usuario" style="background:var(--grafito);color:white;padding:12px 0;">
+    <div class="contenedor barra-usuario-inner" style="display:flex;justify-content:space-between;align-items:center;">
+      <div class="saludo" style="font-size:14px;">✏️ <strong style="color:var(--ocre);" id="nombre-usuario">Usuario</strong></div>
+      <div class="barra-usuario-nav" style="display:flex;gap:20px;">
+        <a href="/pages/usuario/dashboard.html" style="font-size:14px;color:rgba(255,255,255,0.6);">Panel</a>
+        <a href="/pages/usuario/mis-cursos.html" style="font-size:14px;color:white;">Mis cursos</a>
+        <a href="/pages/usuario/calendario.html" style="font-size:14px;color:rgba(255,255,255,0.6);">Calendario</a>
+        <a href="/pages/usuario/pagos.html" style="font-size:14px;color:rgba(255,255,255,0.6);">Pagos</a>
+        <a href="/pages/usuario/certificados.html" style="font-size:14px;color:rgba(255,255,255,0.6);">Certificados</a>
+        <a href="/pages/cursos.html" style="font-size:14px;color:rgba(255,255,255,0.6);">Cursos</a>
+        <a href="/pages/login.html" style="font-size:14px;color:var(--ocre);">Cerrar sesión</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="page-header" style="padding:60px 0 40px;">
+    <div class="contenedor">
+      <h1>Mis Cursos</h1>
+      <p>Todos los cursos en los que estás inscripto.</p>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="contenedor">
+      <div class="grilla grilla-3" id="mis-cursos-lista">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <div class="pie-grid">
+        <div>
+          <div class="pie-logo">✏️ Dibujo<span>Academia</span></div>
+          <p>Tu espacio de aprendizaje de dibujo online.</p>
+        </div>
+        <div>
+          <h4>Links</h4>
+          <a href="/pages/cursos.html">Catálogo</a>
+          <a href="/pages/manual.html">Manual</a>
+        </div>
+      </div>
+      <div class="pie-base">&copy; 2026 DibujoAcademia.</div>
+    </div>
+  </footer>
+
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">📚</div>
+      <h2 id="tutorial-titulo">Mis Cursos</h2>
+      <p id="tutorial-texto">Acá ves los cursos en los que te inscribiste y su progreso.</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    API.obtenerMisCursos().then(function(cursos) {
+      var contenedor = document.getElementById('mis-cursos-lista');
+      if (!cursos || cursos.length === 0) {
+        contenedor.innerHTML = '<div style="text-align:center;padding:60px 20px;"><p style="font-size:1.2rem;margin-bottom:16px;">No estás inscripto en ningún curso</p><a href="/pages/cursos.html" class="btn btn-ocre">Explorar cursos</a></div>';
+        return;
+      }
+
+      var dibujos = ['✏️', '🎨', '🖌️', '🖼️', '✍️'];
+      var html = '';
+      for (var i = 0; i < cursos.length; i++) {
+        var c = cursos[i];
+        var progreso = c.progreso || 0;
+        html += '<div class="curso-tarjeta">';
+        html += '<div class="curso-imagen" style="background:linear-gradient(135deg,var(--papel-oscuro),var(--papel));font-size:4rem;">' + dibujos[i % dibujos.length] + '</div>';
+        html += '<div class="curso-cuerpo">';
+        html += '<div class="curso-categoria">' + (c.categoria || 'Curso') + '</div>';
+        html += '<div class="curso-titulo">' + (c.titulo || '—') + '</div>';
+        // Barra de progreso
+        html += '<div style="margin:12px 0;">';
+        html += '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--grafito-claro);margin-bottom:4px;">';
+        html += '<span>Progreso</span><span>' + progreso + '%</span></div>';
+        html += '<div style="height:6px;background:var(--papel-oscuro);border-radius:3px;overflow:hidden;">';
+        html += '<div style="height:100%;width:' + progreso + '%;background:var(--ocre);border-radius:3px;transition:width 0.5s;"></div>';
+        html += '</div></div>';
+        html += '<a href="/pages/usuario/clase.html?curso=' + c.id + '" class="btn btn-ocre" style="width:100%;">Continuar curso</a>';
+        html += '</div></div>';
+      }
+      contenedor.innerHTML = html;
+    });
+  </script>
+</body>
+</html>

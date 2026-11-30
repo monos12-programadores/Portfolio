@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Membresías — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">✏️ <span>Admin</span></div>
+    <a href="/pages/admin/dashboard.html">📊 <span>Dashboard</span></a>
+    <a href="/pages/admin/cursos.html">📚 <span>Cursos</span></a>
+    <a href="/pages/admin/usuarios.html">👥 <span>Usuarios</span></a>
+    <a href="/pages/admin/membresias.html" class="activo">💳 <span>Membresías</span></a>
+    <a href="/pages/admin/foro.html">💬 <span>Foro</span></a>
+    <a href="/pages/admin/ingreso.html">📥 <span>Ingresos</span></a>
+    <a href="/pages/login.html" style="margin-top:auto;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">🚪 <span>Cerrar sesión</span></a>
+  </aside>
+
+  <main class="main-con-sidebar">
+    <h1 style="font-family:var(--fuente-titulo);font-size:1.8rem;margin-bottom:24px;">Membresías</h1>
+
+    <div id="mensaje" style="display:none;"></div>
+
+    <div class="tarjeta">
+      <table class="tabla">
+        <thead>
+          <tr><th>ID</th><th>Usuario</th><th>Plan</th><th>Estado</th><th>Inicio</th><th>Vence</th></tr>
+        </thead>
+        <tbody id="tabla-membresias">
+          <tr><td colspan="6" style="text-align:center;color:var(--grafito-claro);">Cargando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- TUTORIAL -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">💳</div>
+      <h2 id="tutorial-titulo">Membresías</h2>
+      <p id="tutorial-texto">Controlá los planes de suscripción de los usuarios.</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    API.obtenerMembresias().then(function(membresias) {
+      var tbody = document.getElementById('tabla-membresias');
+      if (!membresias || membresias.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--grafito-claro);">Sin membresías activas</td></tr>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < membresias.length; i++) {
+        var m = membresias[i];
+        html += '<tr>';
+        html += '<td>' + m.id + '</td>';
+        html += '<td>' + (m.usuario_nombre || '—') + '</td>';
+        html += '<td>' + (m.plan || '—') + '</td>';
+        html += '<td><span class="badge ' + (m.activa ? 'badge-verde' : 'badge-rojo') + '">' + (m.activa ? 'Activa' : 'Vencida') + '</span></td>';
+        html += '<td>' + (m.fecha_inicio ? new Date(m.fecha_inicio).toLocaleDateString() : '—') + '</td>';
+        html += '<td>' + (m.fecha_vencimiento ? new Date(m.fecha_vencimiento).toLocaleDateString() : '—') + '</td>';
+        html += '</tr>';
+      }
+      tbody.innerHTML = html;
+    });
+  </script>
+</body>
+</html>

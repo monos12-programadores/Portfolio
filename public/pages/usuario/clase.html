@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clase — DibujoAcademia</title>
+  <link rel="stylesheet" href="/css/reset.css">
+  <link rel="stylesheet" href="/css/variables.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/componentes.css">
+  <link rel="stylesheet" href="/css/tutorial.css">
+  <style>
+    /*
+     * ESTILOS DE LA PÁGINA DE CLASE
+     * Muestra el video/lección con un panel
+     * lateral con las demás clases del curso.
+     */
+    .clase-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 32px;
+      padding: 40px 0;
+    }
+
+    /* El área principal donde se ve la clase */
+    .clase-principal {}
+
+    .clase-video {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: var(--grafito);
+      border-radius: var(--radio-grande);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      color: white;
+      margin-bottom: 24px;
+    }
+
+    .clase-principal h1 {
+      font-family: var(--fuente-titulo);
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+    }
+
+    .clase-principal p {
+      color: var(--grafito-claro);
+      line-height: 1.7;
+    }
+
+    /* Panel lateral con las clases */
+    .clase-lateral h3 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--grafito-claro);
+      margin-bottom: 16px;
+    }
+
+    .clase-lateral-item {
+      padding: 12px 16px;
+      border-radius: var(--radio);
+      margin-bottom: 8px;
+      background: var(--blanco);
+      box-shadow: var(--sombra);
+      cursor: pointer;
+      transition: background 0.2s;
+      font-size: 14px;
+    }
+
+    .clase-lateral-item:hover {
+      background: var(--papel-oscuro);
+    }
+
+    .clase-lateral-item.activa {
+      background: var(--ocre-claro);
+      border-left: 3px solid var(--ocre);
+    }
+
+    .clase-lateral-item .num {
+      font-weight: 600;
+      color: var(--ocre-oscuro);
+      margin-right: 8px;
+    }
+
+    .clase-lateral-item .check {
+      float: right;
+      color: var(--exito);
+    }
+
+    @media (max-width: 768px) {
+      .clase-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav-principal pegajosa">
+    <div class="contenedor nav-inner">
+      <a href="/" class="nav-logo">✏️ Dibujo<span>Academia</span></a>
+      <div class="nav-links">
+        <a href="/pages/usuario/mis-cursos.html">← Volver a mis cursos</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==========================================
+       CONTENIDO DE LA CLASE
+       Se carga según el curso y clase actual.
+       ========================================== -->
+  <div class="contenedor clase-layout">
+    <!-- Columna principal -->
+    <div class="clase-principal">
+      <div class="clase-video" id="clase-video">🎬</div>
+      <h1 id="clase-titulo">Cargando clase...</h1>
+      <p id="clase-descripcion">Preparando el contenido...</p>
+    </div>
+
+    <!-- Panel lateral con lista de clases -->
+    <div class="clase-lateral">
+      <h3>Clases del curso</h3>
+      <div id="clases-lateral-lista">
+        <p style="color:var(--grafito-claro);font-size:14px;">Cargando...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- TUTORIAL -->
+  <div class="tutorial-overlay" id="tutorial-overlay">
+    <div class="tutorial-modal">
+      <button class="tutorial-saltar" onclick="Tutorial.saltar()">Saltar ✕</button>
+      <div class="tutorial-icono" id="tutorial-icono">🎬</div>
+      <h2 id="tutorial-titulo">Reproduciendo clase</h2>
+      <p id="tutorial-texto">Acá ves el contenido de la clase. Usá el panel lateral para cambiar de clase.</p>
+      <div class="tutorial-pasos" id="tutorial-pasos"></div>
+      <div class="tutorial-botones">
+        <button class="btn btn-borde btn-chico" id="tutorial-anterior" onclick="Tutorial.anterior()" style="display:none;">← Anterior</button>
+        <button class="btn btn-ocre btn-chico" id="tutorial-siguiente" onclick="Tutorial.siguiente()">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/tutorial.js"></script>
+  <script src="/js/api.js"></script>
+  <script>
+    /*
+     * PÁGINA DE CLASE
+     * Lee el ID del curso de la URL, carga las
+     * clases y muestra la primera o la que
+     * corresponda.
+     */
+    function obtenerParametro(nombre) {
+      var partes = window.location.search.substring(1).split('&');
+      for (var i = 0; i < partes.length; i++) {
+        var kv = partes[i].split('=');
+        if (kv[0] === nombre) return kv[1];
+      }
+      return null;
+    }
+
+    var cursoId = obtenerParametro('curso');
+    var claseId = obtenerParametro('clase');
+
+    if (cursoId) {
+      API.obtenerCurso(cursoId).then(function(curso) {
+        document.getElementById('clase-titulo').textContent = curso ? curso.titulo : 'Curso';
+      });
+
+      API.obtenerClases(cursoId).then(function(clases) {
+        if (!clases || clases.length === 0) {
+          document.getElementById('clase-titulo').textContent = 'Sin clases disponibles';
+          document.getElementById('clase-descripcion').textContent = 'Este curso no tiene clases todavía.';
+          return;
+        }
+
+        // Mostrar lista lateral
+        var listaHtml = '';
+        for (var i = 0; i < clases.length; i++) {
+          var cl = clases[i];
+          var activa = (!claseId && i === 0) || cl.id == claseId;
+          listaHtml += '<div class="clase-lateral-item' + (activa ? ' activa' : '') + '">';
+          listaHtml += '<span class="num">' + (i + 1) + '</span>';
+          listaHtml += (cl.titulo || 'Clase ' + (i + 1));
+          listaHtml += '<span class="check">✓</span>';
+          listaHtml += '</div>';
+        }
+        document.getElementById('clases-lateral-lista').innerHTML = listaHtml;
+
+        // Mostrar clase actual
+        var actual = null;
+        if (claseId) {
+          for (var i = 0; i < clases.length; i++) {
+            if (clases[i].id == claseId) actual = clases[i];
+          }
+        }
+        if (!actual) actual = clases[0];
+
+        document.getElementById('clase-titulo').textContent = actual.titulo || 'Clase';
+        document.getElementById('clase-descripcion').textContent = actual.descripcion || 'Reproducí el video y seguí las instrucciones del profesor.';
+      });
+    } else {
+      document.getElementById('clase-titulo').textContent = 'Curso no especificado';
+    }
+  </script>
+</body>
+</html>
